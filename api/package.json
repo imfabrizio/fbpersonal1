@@ -1,0 +1,9 @@
+{
+  "name": "fabrizio-blog-api",
+  "version": "1.0.0",
+  "description": "Azure Functions API for Fabrizio blog",
+  "main": "index.js",
+  "dependencies": {
+    "@azure/storage-blob": "^12.17.0"
+  }
+}

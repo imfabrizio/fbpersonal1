@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Admin — Gestione Articoli</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080b14;--bg2:#0c1020;--bg3:#111727;--bg4:#161d2e;
+  --border:rgba(255,255,255,.07);--border2:rgba(255,255,255,.04);
+  --text:#c4cce0;--muted:#556070;--white:#eef2ff;
+  --accent:#4f8ef7;--accent2:#7eb8ff;--danger:#e05c5c;--success:#3fba7c;--warn:#f0a060;
+  --sans:'DM Sans',sans-serif;--mono:'IBM Plex Mono',monospace;--serif:'Playfair Display',serif;
+  --sidebar:250px;
+}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);display:flex;overflow:hidden}
+::-webkit-scrollbar{width:3px;height:3px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(79,142,247,.3);border-radius:2px}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar);background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100vh;flex-shrink:0;position:fixed;left:0;top:0;z-index:50}
+.sb-logo{padding:1.5rem 1.5rem 1rem;border-bottom:1px solid var(--border2)}
+.sb-logo a{font-family:var(--serif);font-style:italic;font-size:1.15rem;color:var(--white);text-decoration:none}
+.sb-logo a em{font-style:normal;color:var(--accent)}
+.sb-tag{font-family:var(--mono);font-size:.58rem;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin-top:.2rem}
+.sb-user{padding:.85rem 1.5rem;background:rgba(79,142,247,.05);border-bottom:1px solid var(--border2);display:flex;align-items:center;gap:.75rem}
+.sb-avatar{width:30px;height:30px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:.78rem;color:#fff;font-weight:600;flex-shrink:0}
+.sb-user-name{font-size:.8rem;font-weight:500;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-user-role{font-family:var(--mono);font-size:.58rem;color:var(--success);letter-spacing:.06em}
+.sb-nav{flex:1;padding:1.25rem .75rem;overflow-y:auto}
+.sb-section{font-family:var(--mono);font-size:.58rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);padding:0 .75rem .6rem;margin-top:1rem}
+.sb-link{display:flex;align-items:center;gap:.75rem;padding:.65rem .75rem;border-radius:6px;font-size:.85rem;font-weight:500;color:var(--muted);text-decoration:none;cursor:pointer;border:none;background:none;width:100%;text-align:left;transition:all .18s;margin-bottom:.15rem}
+.sb-link .ico{width:18px;text-align:center;font-size:.9rem;flex-shrink:0}
+.sb-link:hover{background:rgba(255,255,255,.04);color:var(--text)}
+.sb-link.active{background:rgba(79,142,247,.12);color:var(--accent2)}
+.sb-link.danger:hover{background:rgba(224,92,92,.08);color:var(--danger)}
+.sb-bottom{padding:1rem .75rem;border-top:1px solid var(--border2);display:flex;flex-direction:column;gap:.25rem}
+.sb-ext{display:flex;align-items:center;gap:.65rem;padding:.65rem .75rem;border-radius:6px;font-size:.82rem;font-weight:500;color:var(--muted);text-decoration:none;transition:all .18s}
+.sb-ext:hover{background:rgba(255,255,255,.04);color:var(--accent)}
+
+/* MAIN */
+.main{margin-left:var(--sidebar);flex:1;height:100vh;overflow-y:auto;display:flex;flex-direction:column}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;flex-shrink:0}
+.topbar-left{}
+.topbar-title{font-size:1rem;font-weight:600;color:var(--white)}
+.topbar-sub{font-family:var(--mono);font-size:.62rem;color:var(--muted);margin-top:.1rem}
+.topbar-actions{display:flex;align-items:center;gap:.75rem}
+
+/* BUTTONS */
+.btn{font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;padding:.55rem 1.25rem;border-radius:4px;border:none;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:.5rem;text-decoration:none}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:#3a7de8;transform:translateY(-1px)}
+.btn-success{background:rgba(63,186,124,.12);color:var(--success);border:1px solid rgba(63,186,124,.25)}.btn-success:hover{background:rgba(63,186,124,.22)}
+.btn-danger{background:rgba(224,92,92,.1);color:var(--danger);border:1px solid rgba(224,92,92,.2)}.btn-danger:hover{background:rgba(224,92,92,.2)}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn-warn{background:rgba(240,160,96,.1);color:var(--warn);border:1px solid rgba(240,160,96,.2)}.btn-warn:hover{background:rgba(240,160,96,.2)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
+
+/* CONTENT */
+.content{flex:1;padding:2rem}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem}
+.stat-card{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:1.25rem 1.5rem;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--sc-color,var(--accent))}
+.sc-num{font-size:1.9rem;font-weight:600;color:var(--white);letter-spacing:-.02em;line-height:1;margin-bottom:.3rem}
+.sc-label{font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+/* SYNC BAR */
+.sync-bar{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;gap:1rem;flex-wrap:wrap}
+.sync-info{display:flex;align-items:center;gap:.75rem}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:var(--success);flex-shrink:0}
+.sync-dot.saving{background:var(--warn);animation:pulse 1s infinite}
+.sync-dot.error{background:var(--danger)}
+.sync-text{font-family:var(--mono);font-size:.7rem;color:var(--muted)}
+.sync-time{font-family:var(--mono);font-size:.65rem;color:var(--muted)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* TOOLBAR */
+.toolbar{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.search-wrap{position:relative;flex:1;min-width:200px;max-width:340px}
+.search-input{width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:var(--mono);font-size:.78rem;padding:.6rem 1rem .6rem 2.25rem;border-radius:5px;outline:none;transition:border-color .2s}
+.search-input:focus{border-color:var(--accent)}
+.search-input::placeholder{color:var(--muted)}
+.search-icon{position:absolute;left:.75rem;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.8rem;pointer-events:none}
+.cat-filter{background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:var(--mono);font-size:.72rem;padding:.6rem 1rem;border-radius:5px;outline:none;cursor:pointer}
+.cat-filter option{background:var(--bg3)}
+
+/* TABLE */
+.table-wrap{background:var(--bg3);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.table-header{display:grid;grid-template-columns:3fr 1.2fr 1fr .9fr 1fr;padding:.75rem 1.25rem;background:var(--bg4);border-bottom:1px solid var(--border);gap:1rem}
+.th{font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.table-body{max-height:calc(100vh - 380px);overflow-y:auto}
+.table-row{display:grid;grid-template-columns:3fr 1.2fr 1fr .9fr 1fr;padding:1rem 1.25rem;border-bottom:1px solid var(--border2);gap:1rem;align-items:center;transition:background .15s}
+.table-row:last-child{border-bottom:none}
+.table-row:hover{background:rgba(255,255,255,.02)}
+.tr-title{font-size:.875rem;font-weight:500;color:var(--white);line-height:1.4;display:flex;align-items:flex-start;gap:.6rem}
+.feat-star{color:#f0c050;font-size:.7rem;flex-shrink:0;margin-top:.15rem}
+.cat-badge{font-family:var(--mono);font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;padding:.2rem .6rem;border-radius:3px;white-space:nowrap}
+.cb-azure{color:#7eb8ff;background:rgba(126,184,255,.1)}
+.cb-m365{color:#f08080;background:rgba(240,128,128,.1)}
+.cb-security{color:#5cd49c;background:rgba(92,212,156,.1)}
+.cb-fortinet{color:#f0a060;background:rgba(240,160,96,.1)}
+.cb-cloud{color:#b88cf5;background:rgba(184,140,245,.1)}
+.tr-date{font-family:var(--mono);font-size:.68rem;color:var(--muted)}
+.status-badge{font-family:var(--mono);font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;padding:.2rem .65rem;border-radius:20px;cursor:pointer;transition:all .2s;border:none;display:inline-block}
+.sb-pub{background:rgba(63,186,124,.1);color:var(--success);border:1px solid rgba(63,186,124,.2)}.sb-pub:hover{background:rgba(63,186,124,.2)}
+.sb-dra{background:rgba(240,160,96,.1);color:var(--warn);border:1px solid rgba(240,160,96,.2)}.sb-dra:hover{background:rgba(240,160,96,.2)}
+.tr-actions{display:flex;gap:.5rem;justify-content:flex-end}
+.act-btn{background:transparent;border:1px solid var(--border);color:var(--muted);padding:.35rem .65rem;border-radius:4px;cursor:pointer;font-size:.75rem;transition:all .15s;font-family:var(--mono)}
+.act-btn:hover{border-color:var(--accent);color:var(--accent)}
+.act-btn.del:hover{border-color:var(--danger);color:var(--danger)}
+.empty-state{padding:3.5rem;text-align:center;color:var(--muted)}
+.empty-state p{font-family:var(--serif);font-style:italic;font-size:1.05rem;margin-top:.5rem}
+.loading-row{padding:2rem;text-align:center;font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;z-index:200;background:rgba(4,6,12,.9);backdrop-filter:blur(10px);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:2rem 1.5rem}
+.modal-overlay.open{display:flex}
+.modal-box{background:var(--bg2);border:1px solid var(--border);border-radius:10px;width:100%;max-width:840px;overflow:hidden;position:relative;margin:auto}
+.modal-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.modal-head{padding:1.5rem 2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-head h2{font-size:1rem;font-weight:600;color:var(--white)}
+.modal-close{background:rgba(255,255,255,.06);border:none;color:var(--muted);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:.85rem;transition:all .2s;display:flex;align-items:center;justify-content:center}
+.modal-close:hover{background:rgba(255,255,255,.12);color:var(--white)}
+.modal-body{padding:1.75rem 2rem}
+.modal-footer{padding:1.25rem 2rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:flex-end;gap:.75rem}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+.form-group{display:flex;flex-direction:column;gap:.5rem}
+.form-group.full{grid-column:1/-1}
+.form-label{font-family:var(--mono);font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.form-label .req{color:var(--danger)}
+.form-input,.form-select,.form-textarea{background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:var(--sans);font-size:.875rem;padding:.7rem .9rem;border-radius:5px;outline:none;transition:border-color .2s;width:100%}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--accent);background:var(--bg4)}
+.form-input::placeholder,.form-textarea::placeholder{color:var(--muted)}
+.form-select{cursor:pointer}.form-select option{background:var(--bg3)}
+.form-textarea{resize:vertical;min-height:90px;line-height:1.6}
+.content-editor{min-height:240px;font-family:var(--mono);font-size:.78rem;line-height:1.8}
+.form-hint{font-size:.72rem;color:var(--muted);line-height:1.5}
+.toggle-row{display:flex;gap:1rem;flex-wrap:wrap}
+.toggle-wrap{display:flex;align-items:center;gap:.75rem;padding:.65rem .9rem;background:var(--bg3);border:1px solid var(--border);border-radius:5px;cursor:pointer;user-select:none;transition:border-color .2s}
+.toggle-wrap:hover{border-color:rgba(79,142,247,.3)}
+.toggle-wrap input{width:0;height:0;position:absolute;opacity:0}
+.toggle-slider{position:relative;width:36px;height:20px;background:rgba(255,255,255,.1);border-radius:10px;transition:background .2s;flex-shrink:0}
+.toggle-slider::after{content:'';position:absolute;width:14px;height:14px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform .2s}
+input:checked+.toggle-slider{background:var(--accent)}
+input:checked+.toggle-slider::after{transform:translateX(16px)}
+.toggle-label{font-size:.82rem;font-weight:500;color:var(--text)}
+.preview-box{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:1rem;margin-top:.4rem;font-size:.82rem;color:var(--muted);line-height:1.7;min-height:56px;max-height:120px;overflow-y:auto;font-family:var(--sans)}
+
+/* CONFIRM */
+.confirm-box{background:var(--bg2);border:1px solid var(--border);border-radius:10px;max-width:400px;width:100%;overflow:hidden;position:relative;margin:auto}
+.confirm-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--danger)}
+.confirm-body{padding:2rem;text-align:center}
+.confirm-body h3{font-size:.95rem;font-weight:600;color:var(--white);margin-bottom:.6rem}
+.confirm-body p{font-size:.82rem;color:var(--muted);line-height:1.6}
+.confirm-footer{padding:1rem 2rem;display:flex;gap:.75rem;justify-content:center;border-top:1px solid var(--border)}
+
+/* TOAST */
+.toast-stack{position:fixed;bottom:1.5rem;right:1.5rem;z-index:999;display:flex;flex-direction:column;gap:.5rem}
+.toast{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:.75rem 1.25rem;font-size:.82rem;display:flex;align-items:center;gap:.75rem;animation:tIn .3s ease;max-width:300px}
+.toast.success{border-left:3px solid var(--success)}
+.toast.error{border-left:3px solid var(--danger)}
+.toast.warn{border-left:3px solid var(--warn)}
+@keyframes tIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+@keyframes tOut{from{opacity:1}to{opacity:0}}
+
+/* CHAR COUNT */
+.char-count{font-family:var(--mono);font-size:.6rem;color:var(--muted);text-align:right;margin-top:.2rem}
+.char-count.warn{color:var(--warn)}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sb-logo">
+    <a href="index.html"><em>F</em>abrizio</a>
+    <div class="sb-tag">Admin Panel</div>
+  </div>
+  <div class="sb-user">
+    <div class="sb-avatar" id="sb-avatar">?</div>
+    <div>
+      <div class="sb-user-name" id="sb-user-name">Caricamento...</div>
+      <div class="sb-user-role">● Admin</div>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section">Contenuti</div>
+    <button class="sb-link active" id="nav-articles" onclick="showArticles()"><span class="ico">📝</span>Articoli</button>
+    <button class="sb-link" id="nav-new" onclick="openNewModal()"><span class="ico">✏️</span>Nuovo Articolo</button>
+    <div class="sb-section" style="margin-top:1.25rem">Strumenti</div>
+    <button class="sb-link" onclick="exportData()"><span class="ico">📤</span>Esporta JSON</button>
+    <button class="sb-link" onclick="triggerImport()"><span class="ico">📥</span>Importa JSON</button>
+    <button class="sb-link danger" onclick="confirmReset()"><span class="ico">🔄</span>Reset default</button>
+    <input type="file" id="import-input" accept=".json" style="display:none" onchange="importData(event)"/>
+  </nav>
+  <div class="sb-bottom">
+    <a href="index.html" target="_blank" class="sb-ext"><span>🌐</span>Vedi sito pubblico</a>
+    <a href="/logout" class="sb-ext"><span>🚪</span>Logout</a>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-title" id="topbar-title">Gestione Articoli</div>
+      <div class="topbar-sub" id="topbar-sub">Caricamento...</div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-success" id="save-btn" onclick="syncToCloud()" disabled>☁ Salva su Azure</button>
+      <button class="btn btn-primary" onclick="openNewModal()">+ Nuovo Articolo</button>
+    </div>
+  </div>
+
+  <div class="content" id="main-content">
+    <div style="padding:3rem;text-align:center;font-family:var(--mono);font-size:.75rem;color:var(--muted)">Caricamento articoli...</div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="modal-mode-title">Nuovo Articolo</h2>
+      <button class="modal-close" onclick="closeEditModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label class="form-label">Titolo <span class="req">*</span></label>
+          <input type="text" class="form-input" id="f-title" placeholder="Titolo dell'articolo..."/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Categoria <span class="req">*</span></label>
+          <select class="form-select" id="f-category">
+            <option value="azure">☁️ Azure</option>
+            <option value="m365">📧 Microsoft 365</option>
+            <option value="security">🛡️ Security</option>
+            <option value="fortinet">🔥 FortiNet</option>
+            <option value="cloud">🌐 Multicloud</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Data Pubblicazione <span class="req">*</span></label>
+          <input type="date" class="form-input" id="f-date"/>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Estratto <span style="color:var(--muted)">(anteprima nella card)</span></label>
+          <textarea class="form-textarea" id="f-excerpt" placeholder="Breve descrizione visibile nella card dell'articolo..." maxlength="220"></textarea>
+          <div class="char-count" id="excerpt-count">0 / 220</div>
+          <div class="preview-box" id="excerpt-preview">L'estratto apparirà qui...</div>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Contenuto completo <span style="color:var(--muted)">(HTML supportato)</span></label>
+          <textarea class="form-textarea content-editor" id="f-content" placeholder="Scrivi il contenuto. Usa HTML: &lt;h3&gt;Titolo&lt;/h3&gt; &lt;p&gt;Testo&lt;/p&gt; &lt;code&gt;codice&lt;/code&gt;..."></textarea>
+          <div class="form-hint">💡 Tag utili: <code>&lt;h3&gt;</code> titoli · <code>&lt;p&gt;</code> paragrafi · <code>&lt;code&gt;</code> codice inline · <code>&lt;pre&gt;&lt;code&gt;</code> blocchi di codice</div>
+        </div>
+        <div class="form-group full">
+          <div class="toggle-row">
+            <label class="toggle-wrap" id="toggle-pub">
+              <input type="checkbox" id="f-published" checked/>
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Pubblicato</span>
+            </label>
+            <label class="toggle-wrap" id="toggle-feat">
+              <input type="checkbox" id="f-featured"/>
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">⭐ In evidenza (hero)</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeEditModal()">Annulla</button>
+      <button class="btn btn-primary" onclick="saveArticle()">💾 Salva Articolo</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DELETE -->
+<div class="modal-overlay" id="confirm-modal">
+  <div class="confirm-box">
+    <div class="confirm-body">
+      <div style="font-size:2.5rem;margin-bottom:.75rem">🗑️</div>
+      <h3>Eliminare l'articolo?</h3>
+      <p>Questa azione è irreversibile. L'articolo verrà rimosso definitivamente.</p>
+    </div>
+    <div class="confirm-footer">
+      <button class="btn btn-ghost" onclick="closeConfirm()">Annulla</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">Elimina</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM RESET -->
+<div class="modal-overlay" id="reset-modal">
+  <div class="confirm-box">
+    <div class="confirm-body">
+      <div style="font-size:2.5rem;margin-bottom:.75rem">⚠️</div>
+      <h3>Reset agli articoli di default?</h3>
+      <p>Tutti gli articoli personalizzati verranno eliminati e verranno ripristinati quelli di esempio.</p>
+    </div>
+    <div class="confirm-footer">
+      <button class="btn btn-ghost" onclick="closeReset()">Annulla</button>
+      <button class="btn btn-danger" onclick="doReset()">Reset</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toasts"></div>
+
+<script>
+// ══════════════════════════════════════════
+// CONFIG
+// ══════════════════════════════════════════
+const CAT_LABELS={azure:'Azure',m365:'Microsoft 365',security:'Security',fortinet:'FortiNet',cloud:'Multicloud'};
+const CAT_CB={azure:'cb-azure',m365:'cb-m365',security:'cb-security',fortinet:'cb-fortinet',cloud:'cb-cloud'};
+const DEFAULT_ARTICLES=[
+  {id:'1',title:'FortiGate Active-Passive HA su Azure: architettura e failover',excerpt:'Una guida completa per deployare FortiGate in alta disponibilità su Azure con floating IP, Azure Load Balancer e comportamento in failover automatico.',content:'<h3>Introduzione</h3><p>Configurare una coppia FortiGate in Active-Passive su Azure richiede una comprensione approfondita sia delle funzionalità HA di FortiOS che delle limitazioni della rete Azure.</p><h3>Architettura</h3><p>Il modello prevede due VM FortiGate, un Azure Internal Load Balancer per il traffico nord-sud, e route tables aggiornate tramite API Azure durante il failover.</p><h3>Configurazione HA</h3><p>Su entrambi i FortiGate configurare: <code>config system ha</code> con <code>mode active-passive</code>.</p>',category:'azure',date:'2025-03-01',featured:true,published:true},
+  {id:'2',title:'Microsoft 365 Business Premium: guida ai pillar per le PMI',excerpt:'Entra ID P1, Intune, Defender for Business, Purview e AVD: tutto per portare una PMI al livello enterprise in sicurezza e produttività.',content:'<h3>I pillar di M365 Business Premium</h3><p>Microsoft 365 Business Premium include funzionalità che molte PMI non conoscono o non sfruttano appieno.</p><h3>Entra ID P1</h3><p>Conditional Access, MFA enforcement e Self-Service Password Reset.</p><h3>Intune</h3><p>MDM e MAM per gestire dispositivi aziendali e personali.</p>',category:'m365',date:'2025-02-15',featured:false,published:true},
+  {id:'3',title:'Sensitivity Labels con Purview in Exchange Online',excerpt:'Come progettare e distribuire le etichette di sensibilità in Exchange Online ibrido con auto-labeling e integrazione DLP.',content:'<h3>Architettura</h3><p>Le sensitivity labels permettono di classificare e proteggere contenuti in M365.</p>',category:'security',date:'2025-02-01',featured:false,published:true},
+  {id:'4',title:'FortiSASE LDAP Authentication: troubleshooting',excerpt:"Risoluzione dei problemi più comuni nell'autenticazione LDAP su FortiSASE.",content:'<h3>Il problema</h3><p>LDAP su FortiSASE è spesso fonte di problemi in ambienti con più domain controller.</p>',category:'fortinet',date:'2025-01-20',featured:false,published:true},
+  {id:'5',title:'Azure + OCI Interconnect: networking multicloud',excerpt:"Come configurare la connettività diretta tra Azure e OCI sfruttando l'interconnect dedicato.",content:'<h3>Azure-OCI Interconnect</h3><p>Connettività a bassa latenza senza passare per Internet pubblico.</p>',category:'cloud',date:'2024-12-10',featured:false,published:true},
+  {id:'6',title:'Entra Private Access: sizing dei connector',excerpt:'Come dimensionare correttamente i connector di Entra Private Access in base a utenti e sessioni concorrenti.',content:'<h3>Entra Private Access</h3><p>Soluzione ZTNA di Microsoft che sostituisce le VPN tradizionali.</p>',category:'azure',date:'2024-12-01',featured:false,published:true}
+];
+
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let articles=[];
+let pendingChanges=false;
+let searchQ='',filterCat='all';
+let deleteTarget=null,editingId=null;
+let syncStatus='idle'; // idle | saving | saved | error
+
+// ══════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════
+async function loadUserInfo(){
+  try{
+    const r=await fetch('/.auth/me');
+    if(!r.ok)return;
+    const data=await r.json();
+    const user=data.clientPrincipal;
+    if(user){
+      const name=user.userDetails||user.userId||'Admin';
+      const short=name.split('@')[0];
+      document.getElementById('sb-user-name').textContent=short;
+      document.getElementById('sb-avatar').textContent=short[0].toUpperCase();
+    }
+  }catch(e){
+    document.getElementById('sb-user-name').textContent='Admin locale';
+    document.getElementById('sb-avatar').textContent='A';
+  }
+}
+
+// ══════════════════════════════════════════
+// DATA LAYER - Cloud + localStorage fallback
+// ══════════════════════════════════════════
+async function loadArticles(){
+  try{
+    const r=await fetch('/api/articles');
+    if(r.ok){
+      const data=await r.json();
+      if(Array.isArray(data)&&data.length>0){
+        articles=[...data];
+        localStorage.setItem('fab_articles_cache',JSON.stringify(articles));
+        setSyncStatus('saved','Sincronizzato con Azure');
+        return;
+      }
+    }
+  }catch(e){}
+  // Fallback: localStorage cache
+  try{
+    const cached=localStorage.getItem('fab_articles_cache');
+    if(cached){articles=JSON.parse(cached);setSyncStatus('idle','Dati locali (non sincronizzati)');return}
+  }catch(e){}
+  // Fallback: file statico
+  try{
+    const r=await fetch('/data/articles.json');
+    if(r.ok){articles=await r.json();setSyncStatus('idle','Dati di default caricati')}
+  }catch(e){articles=[...DEFAULT_ARTICLES];setSyncStatus('idle','Modalità offline')}
+}
+
+async function syncToCloud(){
+  setSyncStatus('saving','Salvataggio in corso...');
+  document.getElementById('save-btn').disabled=true;
+  try{
+    const r=await fetch('/api/articles',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(articles)
+    });
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const data=await r.json();
+    localStorage.setItem('fab_articles_cache',JSON.stringify(articles));
+    pendingChanges=false;
+    setSyncStatus('saved',`Salvato su Azure · ${data.count} articoli`);
+    toast(`${data.count} articoli salvati su Azure ✓`,'success');
+  }catch(e){
+    // Salva almeno in localStorage
+    localStorage.setItem('fab_articles_cache',JSON.stringify(articles));
+    setSyncStatus('error','Errore Azure — salvato in locale');
+    toast('Errore connessione Azure. Salvato in locale.','warn');
+  }
+  document.getElementById('save-btn').disabled=!pendingChanges;
+}
+
+function markChanged(){
+  pendingChanges=true;
+  document.getElementById('save-btn').disabled=false;
+  setSyncStatus('idle','Modifiche non salvate');
+}
+
+function setSyncStatus(status,text){
+  syncStatus=status;
+  const dot=document.querySelector('.sync-dot');
+  const txt=document.querySelector('.sync-text');
+  if(!dot||!txt)return;
+  dot.className='sync-dot';
+  if(status==='saving')dot.classList.add('saving');
+  else if(status==='error')dot.classList.add('error');
+  txt.textContent=text;
+}
+
+// ══════════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════════
+function showArticles(){
+  document.querySelectorAll('.sb-link').forEach(l=>l.classList.remove('active'));
+  document.getElementById('nav-articles').classList.add('active');
+  renderView();
+}
+
+function renderView(){
+  const pub=articles.filter(a=>a.published).length;
+  const dra=articles.filter(a=>!a.published).length;
+  const feat=articles.filter(a=>a.featured).length;
+
+  let filtered=articles;
+  if(searchQ)filtered=filtered.filter(a=>a.title.toLowerCase().includes(searchQ)||a.excerpt.toLowerCase().includes(searchQ));
+  if(filterCat!=='all')filtered=filtered.filter(a=>a.category===filterCat);
+
+  document.getElementById('topbar-title').textContent='Gestione Articoli';
+  document.getElementById('topbar-sub').textContent=`${articles.length} articoli totali · ${pub} pubblicati`;
+
+  document.getElementById('main-content').innerHTML=`
+    <div class="stats-row">
+      <div class="stat-card" style="--sc-color:#4f8ef7"><div class="sc-num">${articles.length}</div><div class="sc-label">Totale</div></div>
+      <div class="stat-card" style="--sc-color:#3fba7c"><div class="sc-num">${pub}</div><div class="sc-label">Pubblicati</div></div>
+      <div class="stat-card" style="--sc-color:#f0a060"><div class="sc-num">${dra}</div><div class="sc-label">Bozze</div></div>
+      <div class="stat-card" style="--sc-color:#f0c050"><div class="sc-num">${feat}</div><div class="sc-label">In evidenza</div></div>
+    </div>
+    <div class="sync-bar">
+      <div class="sync-info">
+        <div class="sync-dot"></div>
+        <div class="sync-text">Caricamento...</div>
+      </div>
+      <div style="font-family:var(--mono);font-size:.62rem;color:var(--muted)" id="sync-time"></div>
+    </div>
+    <div class="toolbar">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="search-input" placeholder="Cerca articoli..." value="${searchQ}" oninput="searchQ=this.value.toLowerCase();renderView()"/>
+      </div>
+      <select class="cat-filter" onchange="filterCat=this.value;renderView()">
+        <option value="all" ${filterCat==='all'?'selected':''}>Tutte le categorie</option>
+        <option value="azure" ${filterCat==='azure'?'selected':''}>Azure</option>
+        <option value="m365" ${filterCat==='m365'?'selected':''}>Microsoft 365</option>
+        <option value="security" ${filterCat==='security'?'selected':''}>Security</option>
+        <option value="fortinet" ${filterCat==='fortinet'?'selected':''}>FortiNet</option>
+        <option value="cloud" ${filterCat==='cloud'?'selected':''}>Multicloud</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <div class="table-header">
+        <div class="th">Titolo</div><div class="th">Categoria</div><div class="th">Data</div><div class="th">Stato</div><div class="th" style="text-align:right">Azioni</div>
+      </div>
+      <div class="table-body">
+        ${filtered.length===0
+          ?`<div class="empty-state"><div style="font-size:2rem">📭</div><p>Nessun articolo trovato</p></div>`
+          :filtered.map(a=>`
+            <div class="table-row">
+              <div class="tr-title">${a.featured?'<span class="feat-star">⭐</span>':''}<span>${a.title}</span></div>
+              <div><span class="cat-badge ${CAT_CB[a.category]||'cb-azure'}">${CAT_LABELS[a.category]||a.category}</span></div>
+              <div class="tr-date">${formatDate(a.date)}</div>
+              <div><button class="status-badge ${a.published?'sb-pub':'sb-dra'}" onclick="togglePublish('${a.id}')">${a.published?'● Pubblicato':'○ Bozza'}</button></div>
+              <div class="tr-actions">
+                <button class="act-btn" title="Modifica" onclick="openEditModal('${a.id}')">✏️</button>
+                <button class="act-btn del" title="Elimina" onclick="openDeleteConfirm('${a.id}')">🗑</button>
+              </div>
+            </div>`).join('')}
+      </div>
+    </div>`;
+
+  // Update sync status display after render
+  setSyncStatus(syncStatus, document.querySelector('.sync-text')?.textContent||'');
+  document.getElementById('sync-time').textContent=`Aggiornato: ${new Date().toLocaleTimeString('it-IT')}`;
+}
+
+// ══════════════════════════════════════════
+// EDIT MODAL
+// ══════════════════════════════════════════
+function openNewModal(){
+  editingId=null;
+  document.getElementById('modal-mode-title').textContent='✏️ Nuovo Articolo';
+  document.getElementById('f-title').value='';
+  document.getElementById('f-category').value='azure';
+  document.getElementById('f-date').value=new Date().toISOString().slice(0,10);
+  document.getElementById('f-excerpt').value='';
+  document.getElementById('f-content').value='';
+  document.getElementById('f-published').checked=true;
+  document.getElementById('f-featured').checked=false;
+  document.getElementById('excerpt-preview').textContent="L'estratto apparirà qui...";
+  document.getElementById('excerpt-count').textContent='0 / 220';
+  document.getElementById('edit-modal').classList.add('open');
+}
+
+function openEditModal(id){
+  const art=articles.find(a=>a.id===id);if(!art)return;
+  editingId=id;
+  document.getElementById('modal-mode-title').textContent='✏️ Modifica Articolo';
+  document.getElementById('f-title').value=art.title;
+  document.getElementById('f-category').value=art.category;
+  document.getElementById('f-date').value=art.date;
+  document.getElementById('f-excerpt').value=art.excerpt;
+  document.getElementById('f-content').value=art.content||'';
+  document.getElementById('f-published').checked=!!art.published;
+  document.getElementById('f-featured').checked=!!art.featured;
+  document.getElementById('excerpt-preview').textContent=art.excerpt||"L'estratto apparirà qui...";
+  const l=art.excerpt?.length||0;
+  document.getElementById('excerpt-count').textContent=`${l} / 220`;
+  document.getElementById('edit-modal').classList.add('open');
+}
+
+function closeEditModal(){document.getElementById('edit-modal').classList.remove('open')}
+
+document.getElementById('f-excerpt').addEventListener('input',function(){
+  document.getElementById('excerpt-preview').textContent=this.value||"L'estratto apparirà qui...";
+  const l=this.value.length;
+  const el=document.getElementById('excerpt-count');
+  el.textContent=`${l} / 220`;
+  el.className='char-count'+(l>200?' warn':'');
+});
+
+document.getElementById('toggle-pub').addEventListener('click',()=>{
+  const el=document.getElementById('f-published');el.checked=!el.checked
+});
+document.getElementById('toggle-feat').addEventListener('click',()=>{
+  const el=document.getElementById('f-featured');el.checked=!el.checked
+});
+
+function saveArticle(){
+  const title=document.getElementById('f-title').value.trim();
+  if(!title){toast('Il titolo è obbligatorio','error');return}
+  const newArt={
+    id:editingId||uid(),title,
+    category:document.getElementById('f-category').value,
+    date:document.getElementById('f-date').value,
+    excerpt:document.getElementById('f-excerpt').value.trim(),
+    content:document.getElementById('f-content').value.trim(),
+    published:document.getElementById('f-published').checked,
+    featured:document.getElementById('f-featured').checked
+  };
+  if(newArt.featured)articles.forEach(a=>{if(a.id!==newArt.id)a.featured=false});
+  if(editingId){
+    const idx=articles.findIndex(a=>a.id===editingId);
+    if(idx>=0)articles[idx]=newArt;
+  }else{
+    articles.unshift(newArt);
+  }
+  closeEditModal();
+  markChanged();
+  renderView();
+  toast(editingId?'Articolo aggiornato ✓':'Articolo creato ✓','success');
+}
+
+// ══════════════════════════════════════════
+// DELETE
+// ══════════════════════════════════════════
+function openDeleteConfirm(id){deleteTarget=id;document.getElementById('confirm-modal').classList.add('open')}
+function closeConfirm(){deleteTarget=null;document.getElementById('confirm-modal').classList.remove('open')}
+function confirmDelete(){
+  if(!deleteTarget)return;
+  articles=articles.filter(a=>a.id!==deleteTarget);
+  closeConfirm();markChanged();renderView();
+  toast('Articolo eliminato','success');
+}
+
+// ══════════════════════════════════════════
+// TOGGLE PUBLISH
+// ══════════════════════════════════════════
+function togglePublish(id){
+  const art=articles.find(a=>a.id===id);
+  if(art){art.published=!art.published;markChanged();renderView();toast(art.published?'Articolo pubblicato':'Spostato in bozza','success')}
+}
+
+// ══════════════════════════════════════════
+// EXPORT / IMPORT / RESET
+// ══════════════════════════════════════════
+function exportData(){
+  const blob=new Blob([JSON.stringify(articles,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='articles.json';a.click();
+  toast('JSON esportato ✓','success');
+}
+
+function triggerImport(){document.getElementById('import-input').click()}
+function importData(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    try{
+      const arr=JSON.parse(ev.target.result);
+      if(!Array.isArray(arr))throw new Error();
+      articles=arr;markChanged();renderView();
+      toast(`${arr.length} articoli importati ✓`,'success');
+    }catch{toast('File JSON non valido','error')}
+  };
+  reader.readAsText(file);e.target.value='';
+}
+
+function confirmReset(){document.getElementById('reset-modal').classList.add('open')}
+function closeReset(){document.getElementById('reset-modal').classList.remove('open')}
+function doReset(){
+  articles=[...DEFAULT_ARTICLES];closeReset();markChanged();renderView();
+  toast('Articoli di default ripristinati','success');
+}
+
+// ══════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════
+function toast(msg,type='success'){
+  const el=document.createElement('div');el.className=`toast ${type}`;
+  const icon={success:'✓',error:'✕',warn:'⚠'}[type]||'·';
+  el.innerHTML=`<span>${icon}</span>${msg}`;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(()=>{el.style.animation='tOut .3s ease forwards';setTimeout(()=>el.remove(),300)},3000);
+}
+
+// ══════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════
+function formatDate(d){
+  if(!d)return'—';const[y,m,day]=d.split('-');
+  const months=['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
+  return`${parseInt(day)} ${months[parseInt(m)-1]} ${y}`;
+}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+
+// Modal close on overlay
+document.getElementById('edit-modal').addEventListener('click',function(e){if(e.target===this)closeEditModal()});
+document.getElementById('confirm-modal').addEventListener('click',function(e){if(e.target===this)closeConfirm()});
+document.getElementById('reset-modal').addEventListener('click',function(e){if(e.target===this)closeReset()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeEditModal();closeConfirm();closeReset()}});
+
+// Warn before leaving with unsaved changes
+window.addEventListener('beforeunload',e=>{
+  if(pendingChanges){e.preventDefault();e.returnValue=''}
+});
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+loadUserInfo();
+loadArticles().then(()=>renderView());
+</script>
+</body>
+</html>

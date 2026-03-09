@@ -1,0 +1,62 @@
+[
+  {
+    "id": "1",
+    "title": "FortiGate Active-Passive HA su Azure: architettura e failover",
+    "excerpt": "Una guida completa per deployare FortiGate in alta disponibilità su Azure con floating IP, Azure Load Balancer e comportamento in failover automatico.",
+    "content": "<h3>Introduzione</h3><p>Configurare una coppia FortiGate in Active-Passive su Azure richiede una comprensione approfondita sia delle funzionalità HA di FortiOS che delle limitazioni della rete Azure.</p><h3>Architettura</h3><p>Il modello prevede due VM FortiGate, un Azure Internal Load Balancer per il traffico nord-sud, e route tables aggiornate dinamicamente tramite API Azure durante il failover.</p><h3>Configurazione HA</h3><p>Su entrambi i FortiGate configurare: <code>config system ha</code> con <code>mode active-passive</code>. Il FortiGate attivo detiene l'IP floating e risponde all'health probe dell'ALB.</p><h3>Failover automatico</h3><p>In caso di failover, FortiOS chiama le API Azure per spostare le route e aggiornare i backend pool. Il tempo medio di convergenza è 30-60 secondi.</p>",
+    "category": "azure",
+    "date": "2025-03-01",
+    "featured": true,
+    "published": true
+  },
+  {
+    "id": "2",
+    "title": "Microsoft 365 Business Premium: guida ai pillar per le PMI",
+    "excerpt": "Entra ID P1, Intune, Defender for Business, Purview e AVD: tutto per portare una PMI al livello enterprise in sicurezza e produttività.",
+    "content": "<h3>I pillar di M365 Business Premium</h3><p>Microsoft 365 Business Premium include funzionalità che molte PMI non conoscono o non sfruttano appieno.</p><h3>Entra ID P1</h3><p>Conditional Access, MFA enforcement e Self-Service Password Reset sono le killer feature che giustificano da sole il piano Premium.</p><h3>Intune</h3><p>MDM e MAM per gestire dispositivi aziendali e personali. Le compliance policy si integrano con Conditional Access per bloccare accessi non conformi.</p><h3>Defender for Business</h3><p>EDR semplificato ma efficace, con onboarding automatico via Intune e incident response integrata nel portale Microsoft 365 Defender.</p>",
+    "category": "m365",
+    "date": "2025-02-15",
+    "featured": false,
+    "published": true
+  },
+  {
+    "id": "3",
+    "title": "Sensitivity Labels con Purview in Exchange Online",
+    "excerpt": "Come progettare e distribuire le etichette di sensibilità in Exchange Online ibrido con auto-labeling e integrazione DLP.",
+    "content": "<h3>Architettura delle Sensitivity Labels</h3><p>Le sensitivity labels di Microsoft Purview permettono di classificare e proteggere contenuti in M365 applicando crittografia, watermark e policy DLP.</p><h3>Prerequisiti</h3><p>È necessario un piano con Microsoft Purview Information Protection. Il ruolo <code>Compliance Administrator</code> è richiesto per la configurazione.</p><h3>Auto-labeling</h3><p>Configurare le policy di auto-labeling per applicare automaticamente le etichette in base a condizioni come presenza di dati sensibili.</p>",
+    "category": "security",
+    "date": "2025-02-01",
+    "featured": false,
+    "published": true
+  },
+  {
+    "id": "4",
+    "title": "FortiSASE LDAP Authentication: troubleshooting e best practice",
+    "excerpt": "Risoluzione dei problemi più comuni nell'autenticazione LDAP su FortiSASE: binding, sincronizzazione utenti e debug dei log FortiEMS.",
+    "content": "<h3>Il problema</h3><p>L'autenticazione LDAP su FortiSASE è spesso fonte di problemi difficili da diagnosticare, specialmente in ambienti con più domain controller.</p><h3>Verifica del binding</h3><p>Il primo step è verificare che il binding account abbia i permessi corretti. In FortiEMS: <code>Security Fabric > LDAP > Test</code>. Un errore di binding si manifesta con codice 49 nei log.</p><h3>Debug avanzato</h3><p>Abilitare il debug LDAP su FortiGate: <code>diagnose debug application fnbam -1</code> seguito da <code>diagnose debug enable</code>.</p>",
+    "category": "fortinet",
+    "date": "2025-01-20",
+    "featured": false,
+    "published": true
+  },
+  {
+    "id": "5",
+    "title": "Azure + OCI Interconnect: networking multicloud senza compromessi",
+    "excerpt": "Come configurare la connettività diretta tra Azure e Oracle Cloud Infrastructure sfruttando l'interconnect dedicato.",
+    "content": "<h3>Azure-OCI Interconnect</h3><p>Microsoft e Oracle hanno realizzato un'interconnessione diretta tra le loro regioni cloud che permette connettività a bassa latenza senza passare per Internet pubblico.</p><h3>Architettura</h3><p>L'interconnect si basa su ExpressRoute (lato Azure) e FastConnect (lato OCI) connessi direttamente in specifiche regions. Attualmente disponibile in: Ashburn, Amsterdam, Tokyo, Sydney.</p><h3>Configurazione</h3><p>Su Azure: creare un ExpressRoute Circuit con provider <code>Oracle Cloud FastConnect</code>. Su OCI: creare una Virtual Circuit FastConnect che punta al Service Key generato da Azure.</p>",
+    "category": "cloud",
+    "date": "2024-12-10",
+    "featured": false,
+    "published": true
+  },
+  {
+    "id": "6",
+    "title": "Entra Private Access: sizing dei connector per ambienti enterprise",
+    "excerpt": "Come dimensionare correttamente i connector di Entra Private Access in base a utenti, sessioni concorrenti e larghezza di banda.",
+    "content": "<h3>Entra Private Access</h3><p>Entra Private Access è la soluzione ZTNA di Microsoft che sostituisce le VPN tradizionali con accesso granulare alle applicazioni private.</p><h3>Architettura dei Connector</h3><p>I connector sono agent software installati on-premises o in Azure che stabiliscono una connessione outbound verso il servizio Entra. Non richiedono aperture firewall inbound.</p><h3>Sizing</h3><p>Una singola istanza connector supporta fino a 40.000 connessioni concorrenti. Per alta disponibilità è necessario un gruppo di almeno 2 connector. Regola pratica: 1 connector ogni 10.000 utenti attivi contemporaneamente.</p>",
+    "category": "azure",
+    "date": "2024-12-01",
+    "featured": false,
+    "published": true
+  }
+]
