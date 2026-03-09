@@ -1,548 +1,481 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>Fabrizio — Azure · M365 · Security</title>
-<meta name="description" content="IT Infrastructure specialist su Azure, Microsoft 365, Security, FortiNet e Multicloud. Guide tecniche per professionisti IT."/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#060810;--bg2:#0a0e1a;--bg3:#0f1525;
-  --text:#c8d0e8;--muted:#5a6380;--white:#f0f4ff;
-  --accent:#4f8ef7;--accent2:#7eb8ff;
-  --azure:#4f8ef7;--m365:#e05c5c;--sec:#3fba7c;--forti:#f07340;--cloud:#9f6ef5;
-  --serif:'Playfair Display',Georgia,serif;
-  --sans:'DM Sans',sans-serif;
-  --mono:'IBM Plex Mono',monospace;
+  --p:#f0ebe0;--p2:#e6e0d3;--p3:#d9d2c3;
+  --ink:#0d0b08;--ink2:#2b261c;--ink3:#4e4737;
+  --muted:#8a7f6e;--rule:rgba(13,11,8,.1);
+  --red:#b5321a;--red2:#d4521e;--teal:#0b6e62;--gold:#c08c28;
+  --display:'Cormorant Garamond',Georgia,serif;
+  --body:'Outfit',sans-serif;--mono:'JetBrains Mono',monospace;
 }
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:var(--sans);overflow-x:hidden;cursor:none}
-#cursor{position:fixed;width:10px;height:10px;background:var(--accent);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:screen;transition:width .15s,height .15s}
-#cursor-ring{position:fixed;width:36px;height:36px;border:1px solid rgba(79,142,247,.4);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .2s,height .2s,border-color .2s}
-body:has(a:hover,button:hover) #cursor{width:16px;height:16px}
-body:has(a:hover,button:hover) #cursor-ring{width:50px;height:50px;border-color:rgba(79,142,247,.7)}
-#bg-canvas{position:fixed;inset:0;z-index:0;opacity:.5}
-::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--accent);border-radius:2px}
+body{background:var(--p);color:var(--ink);font-family:var(--body);overflow-x:hidden;cursor:none}
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");pointer-events:none;z-index:9000;mix-blend-mode:multiply}
+#cr{position:fixed;width:8px;height:8px;background:var(--red);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%)}
+#crr{position:fixed;width:28px;height:28px;border:1.5px solid var(--red);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);opacity:.45;transition:width .18s,height .18s,opacity .18s}
+body:has(a:hover,button:hover) #cr{transform:translate(-50%,-50%) scale(1.8)}
+body:has(a:hover,button:hover) #crr{width:44px;height:44px;opacity:.75}
+::-webkit-scrollbar{width:2px}::-webkit-scrollbar-track{background:var(--p2)}::-webkit-scrollbar-thumb{background:var(--red)}
 
 /* NAV */
-nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:1.2rem 3rem;background:rgba(6,8,16,.85);backdrop-filter:blur(24px);border-bottom:1px solid rgba(255,255,255,.04)}
-.nav-logo{font-family:var(--serif);font-size:1.25rem;font-style:italic;color:var(--white);text-decoration:none}
-.nav-logo em{font-style:normal;color:var(--accent)}
-.nav-links{display:flex;gap:2.5rem;list-style:none}
-.nav-links a{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .2s}
-.nav-links a:hover{color:var(--accent2)}
-.nav-right{display:flex;align-items:center;gap:1rem}
-.nav-admin{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border:1px solid rgba(255,255,255,.08);padding:.45rem 1.1rem;border-radius:2px;text-decoration:none;transition:all .2s}
-.nav-admin:hover{border-color:var(--accent);color:var(--accent)}
-#user-info{font-family:var(--mono);font-size:.65rem;color:var(--muted);display:none;align-items:center;gap:.6rem}
-#user-info.show{display:flex}
-.user-avatar{width:26px;height:26px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:.7rem;color:#fff;font-weight:500}
+nav{position:fixed;top:0;left:0;right:0;z-index:500;background:rgba(240,235,224,.94);backdrop-filter:blur(18px);border-bottom:1px solid var(--rule)}
+.ni{max-width:1380px;margin:0 auto;padding:.85rem 2.5rem;display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:var(--display);font-size:1.45rem;font-style:italic;color:var(--ink);text-decoration:none;letter-spacing:-.015em}
+.logo b{font-style:normal;color:var(--red);font-weight:400}
+.nl{display:flex;gap:2.25rem;list-style:none}
+.nl a{font-family:var(--mono);font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .2s}
+.nl a:hover{color:var(--ink)}
+.nr{display:flex;align-items:center;gap:1rem}
+.btn-nav{font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--p);background:var(--ink);padding:.42rem 1.1rem;text-decoration:none;transition:background .2s}
+.btn-nav:hover{background:var(--red)}
+#nu{display:none;align-items:center;gap:.6rem;font-family:var(--mono);font-size:.6rem;color:var(--muted)}
+#nu.show{display:flex}
+#nav-av{width:22px;height:22px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:.6rem;font-weight:600}
 
 /* HERO */
-.hero{position:relative;z-index:1;min-height:100vh;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4rem;padding:8rem 3rem 4rem}
-.hero-eyebrow{font-family:var(--mono);font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:.75rem;margin-bottom:1.75rem;opacity:0;animation:rise .9s .1s ease forwards}
-.hero-eyebrow::before{content:'';width:28px;height:1px;background:var(--accent)}
-.hero-title{font-family:var(--serif);font-size:clamp(3.2rem,5.5vw,5rem);font-weight:900;line-height:1.0;letter-spacing:-.02em;color:var(--white);margin-bottom:.75rem;opacity:0;animation:rise .9s .2s ease forwards}
-.hero-title .italic{font-style:italic;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.25)}
-.hero-title .glow{color:var(--accent);text-shadow:0 0 40px rgba(79,142,247,.4)}
-.hero-subtitle{font-family:var(--serif);font-style:italic;font-size:1.3rem;font-weight:700;color:var(--muted);margin-bottom:2rem;opacity:0;animation:rise .9s .3s ease forwards;line-height:1.4}
-.hero-desc{font-size:.95rem;line-height:1.85;color:var(--muted);max-width:480px;margin-bottom:2.5rem;opacity:0;animation:rise .9s .4s ease forwards}
-.hero-desc strong{color:var(--text);font-weight:500}
-.hero-badges{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:2.75rem;opacity:0;animation:rise .9s .5s ease forwards}
-.hbadge{font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;padding:.3rem .8rem;border-radius:20px;border:1px solid;cursor:default;transition:transform .15s}
-.hbadge:hover{transform:scale(1.05)}
-.hb-az{color:#7eb8ff;border-color:rgba(126,184,255,.25);background:rgba(126,184,255,.05)}
-.hb-m3{color:#f08080;border-color:rgba(240,128,128,.25);background:rgba(240,128,128,.05)}
-.hb-sc{color:#5cd49c;border-color:rgba(92,212,156,.25);background:rgba(92,212,156,.05)}
-.hb-ft{color:#f0a060;border-color:rgba(240,160,96,.25);background:rgba(240,160,96,.05)}
-.hb-cl{color:#b88cf5;border-color:rgba(184,140,245,.25);background:rgba(184,140,245,.05)}
-.hero-ctas{display:flex;gap:1rem;opacity:0;animation:rise .9s .6s ease forwards}
-.btn-p{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:#fff;background:var(--accent);border:none;padding:.85rem 2rem;border-radius:3px;text-decoration:none;transition:all .2s;display:inline-block}
-.btn-p:hover{background:#3a7de8;transform:translateY(-2px);box-shadow:0 8px 30px rgba(79,142,247,.3)}
-.btn-g{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:transparent;border:1px solid rgba(255,255,255,.1);padding:.85rem 2rem;border-radius:3px;text-decoration:none;transition:all .2s;display:inline-block}
-.btn-g:hover{border-color:var(--accent);color:var(--accent2)}
+.hero{min-height:100vh;display:grid;grid-template-rows:auto 1fr auto;border-bottom:1px solid var(--rule);overflow:hidden;position:relative}
+.hero-bar{padding:5.5rem 2.5rem 0;max-width:1380px;margin:0 auto;width:100%;display:flex;justify-content:space-between;align-items:flex-start}
+.hbar-l{font-family:var(--mono);font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.hbar-r{display:flex;flex-direction:column;align-items:flex-end;gap:.2rem}
+.hbar-r span{font-family:var(--mono);font-size:.55rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 
-/* HERO CARD */
-.hero-right{position:relative;opacity:0;animation:rise .9s .4s ease forwards}
-.hero-card{position:relative;background:var(--bg3);border:1px solid rgba(255,255,255,.06);border-radius:8px;overflow:hidden;transition:transform .3s,box-shadow .3s;cursor:pointer}
-.hero-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(79,142,247,.05) 0%,transparent 60%);pointer-events:none;z-index:1}
-.hero-card:hover{transform:translateY(-6px);box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 0 1px rgba(79,142,247,.15)}
-.hc-img{height:200px;display:flex;align-items:center;justify-content:center;font-size:4rem;position:relative;overflow:hidden}
-.hc-img::after{content:'';position:absolute;bottom:0;left:0;right:0;height:60px;background:linear-gradient(transparent,var(--bg3))}
-.hc-body{padding:1.75rem;position:relative;z-index:2}
-.hc-cat{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;padding:.22rem .65rem;border-radius:2px;display:inline-flex;align-items:center;gap:.4rem;margin-bottom:.85rem}
-.hc-cat::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor}
-.hc-title{font-family:var(--serif);font-size:1.35rem;font-weight:700;color:var(--white);line-height:1.3;margin-bottom:.7rem}
-.hc-excerpt{font-size:.83rem;color:var(--muted);line-height:1.7;margin-bottom:1.2rem}
-.hc-footer{display:flex;align-items:center;justify-content:space-between}
-.hc-date{font-family:var(--mono);font-size:.6rem;color:var(--muted)}
-.hc-read{font-family:var(--mono);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);text-decoration:none;display:flex;align-items:center;gap:.4rem;transition:gap .2s}
-.hc-read:hover{gap:.8rem}
+/* Giant decorative word */
+.hero-bg{position:absolute;right:-2vw;top:50%;transform:translateY(-52%);font-family:var(--display);font-size:clamp(12rem,26vw,28rem);font-weight:700;color:transparent;-webkit-text-stroke:1px rgba(13,11,8,.055);letter-spacing:-.05em;line-height:.85;pointer-events:none;user-select:none;z-index:0}
 
-/* MARQUEE */
-.marquee-wrap{position:relative;z-index:1;border-top:1px solid rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.04);background:var(--bg2);overflow:hidden;padding:.75rem 0}
-.marquee-inner{display:flex;gap:3rem;animation:marquee 28s linear infinite;white-space:nowrap;width:max-content}
-.marquee-item{font-family:var(--mono);font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:1rem}
-.marquee-item::after{content:'·';color:var(--accent)}
-@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.hero-main{position:relative;z-index:1;max-width:1380px;margin:0 auto;width:100%;padding:0 2.5rem;display:flex;align-items:flex-end;padding-bottom:5rem;gap:0}
+.hero-l{flex:1}
+.hero-eyebrow{font-family:var(--mono);font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--red);display:flex;align-items:center;gap:.6rem;margin-bottom:1.5rem;animation:fup .8s .05s ease both}
+.hero-eyebrow::before{content:'';width:20px;height:1px;background:var(--red)}
+h1.htitle{font-family:var(--display);font-size:clamp(5rem,10vw,10.5rem);font-weight:700;line-height:.88;letter-spacing:-.035em;color:var(--ink);margin-bottom:2.5rem;animation:fup .8s .15s ease both}
+h1.htitle em{font-style:italic;color:var(--red)}
+h1.htitle .out{color:transparent;-webkit-text-stroke:1.5px var(--ink)}
+.hero-sub{font-size:1.05rem;line-height:1.85;color:var(--ink3);max-width:500px;margin-bottom:2.5rem;animation:fup .8s .25s ease both}
+.hero-sub strong{color:var(--ink);font-weight:600}
+.hero-tags{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:2.75rem;animation:fup .8s .35s ease both}
+.htag{font-family:var(--mono);font-size:.57rem;letter-spacing:.1em;text-transform:uppercase;padding:.25rem .7rem;border:1px solid rgba(13,11,8,.18);color:var(--ink3);transition:all .2s;cursor:default}
+.htag:hover{background:var(--ink);color:var(--p);border-color:var(--ink)}
+.hero-btns{display:flex;gap:.85rem;animation:fup .8s .45s ease both}
+.bi{font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--p);background:var(--ink);border:1.5px solid var(--ink);padding:.78rem 1.85rem;text-decoration:none;transition:all .2s;display:inline-block}
+.bi:hover{background:var(--red);border-color:var(--red)}
+.bo{font-family:var(--mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:transparent;border:1.5px solid rgba(13,11,8,.22);padding:.78rem 1.85rem;text-decoration:none;transition:all .2s;display:inline-block}
+.bo:hover{border-color:var(--ink);background:var(--ink);color:var(--p)}
+.hero-r{display:flex;flex-direction:column;gap:2.5rem;align-items:flex-end;padding-bottom:.75rem;padding-left:4rem;flex-shrink:0;animation:fup .8s .3s ease both}
+.hstat{}
+.hstat-n{font-family:var(--display);font-size:4rem;font-weight:700;color:var(--ink);line-height:1;text-align:right}
+.hstat-l{font-family:var(--mono);font-size:.55rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);text-align:right}
+
+.hero-foot{max-width:1380px;margin:0 auto;width:100%;padding:0 2.5rem 2rem;display:flex;justify-content:space-between;align-items:flex-end;position:relative;z-index:1}
+.hf-rule{flex:1;height:1px;background:var(--rule);margin:0 2rem}
+.hf-txt{font-family:var(--mono);font-size:.55rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+/* TICKER */
+.ticker{background:var(--ink);overflow:hidden;padding:.5rem 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.ticker-t{display:flex;animation:tkr 35s linear infinite;width:max-content}
+.ti{font-family:var(--mono);font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:rgba(240,235,224,.38);padding:0 2rem;display:flex;align-items:center;gap:2rem;white-space:nowrap}
+.ti::after{content:'◆';color:var(--red);font-size:.38rem}
+@keyframes tkr{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
 /* SECTIONS */
-.section{position:relative;z-index:1;padding:6rem 3rem}
-.section.dark{background:var(--bg2)}
-.sec-label{font-family:var(--mono);font-size:.65rem;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:.6rem}
-.sec-title{font-family:var(--serif);font-size:clamp(1.8rem,3vw,2.6rem);font-weight:900;color:var(--white);line-height:1.1;letter-spacing:-.02em}
-.sec-title em{font-style:italic;color:var(--muted)}
-.sec-hdr{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:3rem}
-.sec-link{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:.2rem;transition:color .2s,border-color .2s}
-.sec-link:hover{color:var(--accent);border-color:var(--accent)}
+.sw{padding:6rem 2.5rem;max-width:1380px;margin:0 auto}
+.sf{border-top:1px solid var(--rule)}
+.ey{font-family:var(--mono);font-size:.58rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:.7rem;margin-bottom:.65rem}
+.ey::after{content:'';width:28px;height:1px;background:var(--muted)}
+.st{font-family:var(--display);font-size:clamp(2rem,3.8vw,3.2rem);font-weight:700;line-height:1.05;letter-spacing:-.025em;color:var(--ink)}
+.st em{font-style:italic;color:var(--red)}
 
-/* FILTER */
-.filter-bar{display:flex;gap:.5rem;margin-bottom:2.5rem;flex-wrap:wrap}
-.filter-btn{font-family:var(--mono);font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;padding:.4rem 1rem;border-radius:20px;border:1px solid rgba(255,255,255,.08);background:transparent;color:var(--muted);cursor:pointer;transition:all .2s}
-.filter-btn:hover,.filter-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
-.filter-btn[data-cat="azure"].active{background:var(--azure);border-color:var(--azure)}
-.filter-btn[data-cat="m365"].active{background:var(--m365);border-color:var(--m365)}
-.filter-btn[data-cat="security"].active{background:var(--sec);border-color:var(--sec)}
-.filter-btn[data-cat="fortinet"].active{background:var(--forti);border-color:var(--forti)}
-.filter-btn[data-cat="cloud"].active{background:var(--cloud);border-color:var(--cloud)}
+/* ARTICLES */
+.art-hdr{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:0;padding:3rem 2.5rem 0;max-width:1380px;margin:0 auto}
+.fstrip{border-bottom:1px solid var(--rule);padding:0 2.5rem;max-width:1380px;margin:0 auto;display:flex;gap:0}
+.fb{font-family:var(--mono);font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;padding:.7rem 1.1rem;background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);cursor:pointer;transition:all .2s;margin-bottom:-1px}
+.fb:hover{color:var(--ink)}
+.fb.on{color:var(--ink);border-bottom-color:var(--red)}
 
-/* ARTICLES GRID */
-#articles-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,255,255,.04)}
-.art-card{background:var(--bg2);padding:2rem;display:flex;flex-direction:column;gap:1rem;transition:background .2s;text-decoration:none;color:inherit;position:relative;overflow:hidden;cursor:pointer}
-.art-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .3s}
-.art-card:hover{background:var(--bg3)}
-.art-card:hover::after{transform:scaleX(1)}
-.art-card.featured{grid-column:span 2}
-.art-cat{font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;padding:.22rem .65rem;border-radius:2px;display:inline-flex;align-items:center;gap:.4rem;align-self:flex-start}
-.art-cat::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor}
-.cc-azure{color:#7eb8ff;background:rgba(126,184,255,.1)}
-.cc-m365{color:#f08080;background:rgba(240,128,128,.1)}
-.cc-security{color:#5cd49c;background:rgba(92,212,156,.1)}
-.cc-fortinet{color:#f0a060;background:rgba(240,160,96,.1)}
-.cc-cloud{color:#b88cf5;background:rgba(184,140,245,.1)}
-.art-title{font-family:var(--serif);font-size:1.05rem;font-weight:700;color:var(--white);line-height:1.35;transition:color .2s}
-.art-card.featured .art-title{font-size:1.35rem}
-.art-card:hover .art-title{color:var(--accent2)}
-.art-excerpt{font-size:.855rem;color:var(--muted);line-height:1.75;flex:1}
-.art-footer{display:flex;align-items:center;justify-content:space-between;padding-top:1rem;border-top:1px solid rgba(255,255,255,.05)}
-.art-date{font-family:var(--mono);font-size:.6rem;color:var(--muted)}
-.art-arrow{font-family:var(--mono);font-size:.65rem;color:var(--accent);opacity:0;transition:opacity .2s,transform .2s}
-.art-card:hover .art-arrow{opacity:1;transform:translateX(4px)}
-.grid-loading{grid-column:1/-1;text-align:center;padding:3.5rem;color:var(--muted);font-family:var(--mono);font-size:.75rem;letter-spacing:.1em}
-.no-articles{grid-column:1/-1;text-align:center;padding:4rem;color:var(--muted);font-family:var(--serif);font-style:italic;font-size:1.1rem}
+/* GRID */
+#ag{display:grid;grid-template-columns:repeat(12,1fr);max-width:1380px;margin:0 auto;border-top:1px solid var(--rule)}
+.ac{text-decoration:none;color:inherit;display:flex;flex-direction:column;padding:2.25rem 2rem;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);transition:background .2s;cursor:pointer;position:relative;overflow:hidden}
+.ac::before{content:'';position:absolute;top:0;left:0;width:0;height:3px;background:var(--red);transition:width .3s}
+.ac:hover{background:var(--p2)}.ac:hover::before{width:100%}
+.ac.c4{grid-column:span 4}.ac.c6{grid-column:span 6}.ac.c8{grid-column:span 8}.ac.c12{grid-column:span 12}
+.ac-no{font-family:var(--mono);font-size:.52rem;letter-spacing:.12em;color:var(--muted);margin-bottom:.5rem}
+.ac-cat{display:inline-flex;align-items:center;font-family:var(--mono);font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;padding:.16rem .52rem;border:1px solid;margin-bottom:.85rem}
+.cc-azure{color:#1a5fb4;border-color:rgba(26,95,180,.3);background:rgba(26,95,180,.05)}
+.cc-m365{color:#a51d2d;border-color:rgba(165,29,45,.3);background:rgba(165,29,45,.05)}
+.cc-security{color:#1a6a3e;border-color:rgba(26,106,62,.3);background:rgba(26,106,62,.05)}
+.cc-fortinet{color:#8a3500;border-color:rgba(138,53,0,.3);background:rgba(138,53,0,.05)}
+.cc-cloud{color:#5c3696;border-color:rgba(92,54,150,.3);background:rgba(92,54,150,.05)}
+.ac-t{font-family:var(--display);font-size:1.2rem;font-weight:700;color:var(--ink);line-height:1.25;margin-bottom:.7rem;letter-spacing:-.01em}
+.ac.c6 .ac-t,.ac.c8 .ac-t{font-size:1.45rem}
+.ac-x{font-size:.855rem;color:var(--ink3);line-height:1.75;flex:1;margin-bottom:1.1rem}
+.ac-ft{display:flex;align-items:center;justify-content:space-between;padding-top:.9rem;border-top:1px solid var(--rule)}
+.ac-d{font-family:var(--mono);font-size:.56rem;letter-spacing:.08em;color:var(--muted)}
+.ac-arr{font-family:var(--display);font-size:1.1rem;color:var(--red);transition:transform .2s}
+.ac:hover .ac-arr{transform:translateX(5px)}
+.no-a{grid-column:1/-1;padding:4rem;text-align:center;font-family:var(--display);font-style:italic;font-size:1.25rem;color:var(--muted)}
+.gl{grid-column:1/-1;padding:3rem;text-align:center;font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;color:var(--muted)}
 
 /* ABOUT */
-.about-wrap{display:grid;grid-template-columns:5fr 4fr;gap:5rem;align-items:center}
-.about-left h2{font-family:var(--serif);font-size:clamp(2rem,3.5vw,3rem);font-weight:900;color:var(--white);line-height:1.1;letter-spacing:-.03em;margin-bottom:1.5rem}
-.about-left h2 em{font-style:italic;color:var(--accent)}
-.about-left p{font-size:.95rem;color:var(--muted);line-height:1.85;margin-bottom:1.1rem}
-.about-left p strong{color:var(--text);font-weight:500}
-.cert-bar{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:2rem}
-.cert{font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;padding:.3rem .85rem;border:1px solid rgba(255,255,255,.08);border-radius:2px;color:var(--muted)}
-.skills-panel{background:var(--bg3);border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:2rem;display:flex;flex-direction:column;gap:1.25rem}
-.skill-row .skill-info{display:flex;justify-content:space-between;align-items:center;margin-bottom:.45rem}
-.skill-name{font-family:var(--sans);font-size:.82rem;font-weight:500;color:var(--text)}
-.skill-lvl{font-family:var(--mono);font-size:.6rem;color:var(--muted)}
-.skill-track{height:3px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden}
-.skill-fill{height:100%;border-radius:2px;width:0;transition:width 1.5s cubic-bezier(.4,0,.2,1)}
+.ag{display:grid;grid-template-columns:5fr 4fr;gap:6rem;align-items:start}
+.an{font-family:var(--display);font-size:clamp(5rem,11vw,10rem);font-weight:700;color:transparent;-webkit-text-stroke:1px rgba(13,11,8,.08);line-height:.88;letter-spacing:-.04em;margin-bottom:-.25rem}
+.ag-l h2{font-family:var(--display);font-size:clamp(2rem,3.5vw,3rem);font-weight:700;color:var(--ink);line-height:1.1;letter-spacing:-.025em;margin-bottom:1.4rem}
+.ag-l h2 em{font-style:italic;color:var(--red)}
+.ag-l p{font-size:.92rem;color:var(--ink3);line-height:1.88;margin-bottom:1rem}
+.ag-l p strong{color:var(--ink);font-weight:600}
+.certs{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:2rem;padding-top:2rem;border-top:1px solid var(--rule)}
+.cert{font-family:var(--mono);font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;padding:.28rem .75rem;border:1px solid var(--rule);color:var(--muted);background:var(--p2)}
+.sl{border:1px solid var(--rule)}
+.si{display:flex;align-items:center;gap:1.25rem;padding:1rem 1.35rem;border-bottom:1px solid var(--rule);transition:background .18s}
+.si:last-child{border-bottom:none}
+.si:hover{background:var(--p2)}
+.sn{font-size:.855rem;font-weight:500;color:var(--ink);flex:1}
+.sb2{width:110px;height:2px;background:var(--p3);position:relative;flex-shrink:0}
+.sf2{position:absolute;left:0;top:0;height:100%;background:var(--ink);width:0;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+.slv{font-family:var(--mono);font-size:.56rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);width:62px;text-align:right;flex-shrink:0}
 
 /* TOPICS */
-.topics-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem}
-.topic-card{padding:2rem 1.25rem;background:var(--bg3);border:1px solid rgba(255,255,255,.06);border-radius:6px;text-align:center;text-decoration:none;color:inherit;transition:all .25s;position:relative;overflow:hidden;cursor:pointer}
-.topic-card::before{content:'';position:absolute;inset:0;background:var(--tc-color,var(--accent));opacity:0;transition:opacity .25s}
-.topic-card:hover::before{opacity:.04}
-.topic-card:hover{transform:translateY(-5px);border-color:var(--tc-color,var(--accent));box-shadow:0 16px 40px rgba(0,0,0,.3)}
-.topic-icon{font-size:2.2rem;margin-bottom:.85rem;display:block;position:relative}
-.topic-name{font-family:var(--serif);font-size:1rem;font-weight:700;color:var(--white);margin-bottom:.35rem;position:relative}
-.topic-sub{font-family:var(--mono);font-size:.58rem;letter-spacing:.06em;color:var(--muted);position:relative}
+.tg{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--rule)}
+.ti2{padding:2.5rem 1.75rem;border-right:1px solid var(--rule);cursor:pointer;transition:background .2s;position:relative;overflow:hidden;text-decoration:none;color:inherit;display:block}
+.ti2:last-child{border-right:none}
+.ti2::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--tc,var(--red));transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.ti2:hover{background:var(--p2)}.ti2:hover::after{transform:scaleX(1)}
+.tn2{font-family:var(--display);font-size:2.8rem;font-weight:700;color:transparent;-webkit-text-stroke:1px rgba(13,11,8,.1);line-height:1;margin-bottom:.4rem}
+.tname{font-family:var(--display);font-size:1.05rem;font-weight:700;color:var(--ink);margin-bottom:.3rem}
+.tsub{font-family:var(--mono);font-size:.56rem;letter-spacing:.06em;color:var(--muted);line-height:1.65}
 
 /* MVP */
-.mvp-grid{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:start}
-.mvp-text h2{font-family:var(--serif);font-size:clamp(1.8rem,3vw,2.6rem);font-weight:900;color:var(--white);line-height:1.1;letter-spacing:-.02em;margin-bottom:1.25rem}
-.mvp-text p{font-size:.92rem;color:var(--muted);line-height:1.85;margin-bottom:1rem}
-.mvp-text p strong{color:var(--text);font-weight:500}
-.mvp-steps{display:grid;gap:1px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:6px;overflow:hidden}
-.mvp-step{background:var(--bg2);padding:1.25rem 1.5rem;display:grid;grid-template-columns:auto 1fr;gap:1rem;transition:background .2s}
-.mvp-step:hover{background:var(--bg3)}
-.ms-num{font-family:var(--mono);font-size:.6rem;color:var(--accent);padding-top:.15rem}
-.ms-title{font-family:var(--sans);font-size:.88rem;font-weight:500;color:var(--white);margin-bottom:.25rem}
-.ms-desc{font-size:.8rem;color:var(--muted);line-height:1.6}
+.ml{display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:start}
+.mt h2{font-family:var(--display);font-size:clamp(2rem,3.2vw,2.8rem);font-weight:700;color:var(--ink);line-height:1.1;letter-spacing:-.025em;margin-bottom:1.2rem}
+.mt p{font-size:.92rem;color:var(--ink3);line-height:1.88;margin-bottom:1rem}
+.mt p strong{color:var(--ink);font-weight:600}
+.mp{border:1px solid var(--rule)}
+.mpi{padding:1.4rem 1.75rem;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:1.75rem 1fr;gap:.9rem;transition:background .2s}
+.mpi:last-child{border-bottom:none}
+.mpi:hover{background:var(--p2)}
+.mn{font-family:var(--mono);font-size:.58rem;color:var(--red);padding-top:.12rem}
+.mt2{font-size:.875rem;font-weight:600;color:var(--ink);margin-bottom:.2rem}
+.md{font-size:.8rem;color:var(--muted);line-height:1.65}
 
 /* CONTACT */
-.contact-inner{max-width:640px;margin:0 auto;text-align:center}
-.contact-inner h2{font-family:var(--serif);font-size:clamp(2.2rem,4.5vw,3.8rem);font-weight:900;color:var(--white);letter-spacing:-.03em;line-height:1.05;margin-bottom:1rem}
-.contact-inner h2 em{font-style:italic;color:var(--accent)}
-.contact-inner p{color:var(--muted);font-size:.95rem;line-height:1.8;margin-bottom:2.5rem}
-.social-row{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap}
-.soc-btn{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border:1px solid rgba(255,255,255,.08);padding:.65rem 1.5rem;border-radius:3px;text-decoration:none;transition:all .2s}
-.soc-btn:hover{border-color:var(--accent);color:var(--accent2);transform:translateY(-2px)}
+.cl2{display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:center}
+.cl2-l h2{font-family:var(--display);font-size:clamp(3rem,6.5vw,6rem);font-weight:700;letter-spacing:-.04em;line-height:.9;color:var(--ink)}
+.cl2-l h2 em{font-style:italic;color:var(--red)}
+.cl2-l p{font-size:.92rem;color:var(--ink3);line-height:1.85;margin-top:1.5rem}
+.ss{border:1px solid var(--rule)}
+.sl2{display:flex;align-items:center;justify-content:space-between;padding:1.1rem 1.5rem;border-bottom:1px solid var(--rule);text-decoration:none;color:var(--ink);transition:background .2s;font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase}
+.sl2:last-child{border-bottom:none}
+.sl2:hover{background:var(--ink);color:var(--p)}
+.sl2-arr{transition:transform .2s}.sl2:hover .sl2-arr{transform:translateX(5px)}
 
 /* FOOTER */
-footer{position:relative;z-index:1;background:var(--bg);border-top:1px solid rgba(255,255,255,.04);padding:2rem 3rem;display:flex;align-items:center;justify-content:space-between}
-.fl{font-family:var(--serif);font-style:italic;font-size:1rem;color:var(--white)}.fl em{font-style:normal;color:var(--accent)}
-.fc{font-family:var(--mono);font-size:.6rem;letter-spacing:.08em;color:var(--muted)}
+footer{background:var(--ink);border-top:1px solid rgba(255,255,255,.06);padding:2rem 2.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+.fl{font-family:var(--display);font-style:italic;font-size:1.15rem;color:var(--p)}.fl b{font-style:normal;color:var(--red);font-weight:400}
+.fn a{font-family:var(--mono);font-size:.56rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(240,235,224,.32);text-decoration:none;transition:color .2s;margin-left:2rem}
+.fn a:hover{color:var(--p)}
+.fc{font-family:var(--mono);font-size:.55rem;letter-spacing:.1em;color:rgba(240,235,224,.28)}
 
 /* MODAL */
-.modal-overlay{position:fixed;inset:0;z-index:500;background:rgba(4,6,12,.93);backdrop-filter:blur(12px);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:3rem 1.5rem}
-.modal-overlay.open{display:flex}
-.modal-box{background:var(--bg2);border:1px solid rgba(255,255,255,.08);border-radius:10px;max-width:780px;width:100%;position:relative;overflow:hidden;margin:auto}
-.modal-box::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
-.modal-head{padding:2rem 2.5rem 1.25rem;border-bottom:1px solid rgba(255,255,255,.06)}
-.modal-title{font-family:var(--serif);font-size:1.7rem;font-weight:900;color:var(--white);line-height:1.2;margin:.75rem 0 .5rem}
-.modal-meta{font-family:var(--mono);font-size:.62rem;color:var(--muted);display:flex;gap:1.5rem}
-.modal-body{padding:2rem 2.5rem;font-size:.95rem;color:var(--muted);line-height:1.9}
-.modal-body h3{font-family:var(--serif);font-size:1.15rem;font-weight:700;color:var(--white);margin:1.5rem 0 .6rem}
-.modal-body p{margin-bottom:1rem}
-.modal-body code{font-family:var(--mono);font-size:.8rem;background:rgba(79,142,247,.1);color:var(--accent2);padding:.1rem .35rem;border-radius:3px}
-.modal-body pre{background:var(--bg3);border:1px solid rgba(255,255,255,.06);border-radius:6px;padding:1.25rem;overflow-x:auto;margin:1rem 0}
-.modal-body pre code{background:none;padding:0;font-size:.78rem;color:var(--text)}
-.modal-close{position:absolute;top:1.25rem;right:1.5rem;background:rgba(255,255,255,.06);border:none;color:var(--muted);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:.85rem;transition:all .2s;display:flex;align-items:center;justify-content:center}
-.modal-close:hover{background:rgba(255,255,255,.12);color:var(--white)}
+.mov{position:fixed;inset:0;z-index:600;background:rgba(13,11,8,.82);backdrop-filter:blur(8px);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:3rem 1.5rem}
+.mov.open{display:flex}
+.mb{background:var(--p);max-width:780px;width:100%;position:relative;margin:auto;border:1px solid var(--rule)}
+.ms{height:4px;background:linear-gradient(90deg,var(--red),var(--gold))}
+.mh{padding:2.5rem 3rem 1.5rem;border-bottom:1px solid var(--rule)}
+.mht{font-family:var(--display);font-size:1.85rem;font-weight:700;color:var(--ink);line-height:1.2;margin:.75rem 0 .5rem;letter-spacing:-.015em}
+.mm{font-family:var(--mono);font-size:.58rem;letter-spacing:.1em;color:var(--muted);display:flex;gap:1.5rem;text-transform:uppercase}
+.mbod{padding:2.5rem 3rem;font-size:.95rem;color:var(--ink3);line-height:1.9}
+.mbod h3{font-family:var(--display);font-size:1.3rem;font-weight:700;color:var(--ink);margin:1.75rem 0 .6rem;letter-spacing:-.01em}
+.mbod p{margin-bottom:1.1rem}
+.mbod code{font-family:var(--mono);font-size:.78rem;background:var(--p2);color:var(--red);padding:.1rem .35rem;border:1px solid var(--rule)}
+.mbod pre{background:var(--ink);padding:1.5rem;overflow-x:auto;margin:1.25rem 0}
+.mbod pre code{background:none;border:none;color:rgba(240,235,224,.8);font-size:.78rem;padding:0}
+.mc{position:absolute;top:1.25rem;right:1.5rem;background:none;border:1px solid var(--rule);color:var(--muted);width:30px;height:30px;cursor:pointer;font-size:.78rem;transition:all .2s;display:flex;align-items:center;justify-content:center}
+.mc:hover{background:var(--ink);color:var(--p);border-color:var(--ink)}
 
-/* REVEAL */
-.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .65s ease,transform .65s ease}
 .reveal.in{opacity:1;transform:translateY(0)}
+@keyframes fup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 
-@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
-
-@media(max-width:1024px){.topics-grid{grid-template-columns:repeat(3,1fr)}.about-wrap,.mvp-grid{gap:3rem}}
-@media(max-width:768px){
-  nav{padding:1rem 1.25rem}.nav-links{display:none}
-  .hero{grid-template-columns:1fr;padding:6rem 1.25rem 3rem}.hero-right{display:none}
-  .section{padding:4rem 1.25rem}
-  #articles-grid{grid-template-columns:1fr}.art-card.featured{grid-column:1}
-  .about-wrap,.mvp-grid{grid-template-columns:1fr}
-  .topics-grid{grid-template-columns:repeat(2,1fr)}
-  footer{flex-direction:column;gap:1rem;text-align:center}
-}
+@media(max-width:1100px){.ag,.ml,.cl2{grid-template-columns:1fr;gap:3rem}.tg{grid-template-columns:repeat(3,1fr)}.ac.c6,.ac.c8{grid-column:span 12}.ac.c4{grid-column:span 6}}
+@media(max-width:768px){.ni{padding:.85rem 1.25rem}.nl{display:none}.hero-bar{padding:5rem 1.25rem 0}.hero-main{flex-direction:column;padding:0 1.25rem 3rem}.hero-r{display:none}.hero-btns{flex-wrap:wrap}.sw{padding:4rem 1.25rem}.art-hdr{padding:2rem 1.25rem 0}.fstrip{padding:0 1.25rem}.ac{grid-column:span 12!important}.tg{grid-template-columns:repeat(2,1fr)}footer{flex-direction:column;text-align:center}.fn a{margin-left:1rem}}
 </style>
 </head>
 <body>
-<div id="cursor"></div>
-<div id="cursor-ring"></div>
-<canvas id="bg-canvas"></canvas>
+<div id="cr"></div><div id="crr"></div>
 
 <nav>
-  <a href="#" class="nav-logo"><em>F</em>abrizio</a>
-  <ul class="nav-links">
-    <li><a href="#articles">Articoli</a></li>
-    <li><a href="#about">About</a></li>
-    <li><a href="#topics">Topics</a></li>
-    <li><a href="#mvp">MVP</a></li>
-  </ul>
-  <div class="nav-right">
-    <div id="user-info">
-      <div class="user-avatar" id="user-avatar">?</div>
-      <span id="user-name"></span>
-      <a href="/logout" style="font-family:var(--mono);font-size:.6rem;color:var(--muted);text-decoration:none;margin-left:.3rem">logout</a>
+  <div class="ni">
+    <a class="logo" href="#">F<b>.</b></a>
+    <ul class="nl">
+      <li><a href="#articles">Articoli</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#topics">Topics</a></li>
+      <li><a href="#mvp">MVP</a></li>
+    </ul>
+    <div class="nr">
+      <div id="nu"><div id="nav-av">?</div><span id="nav-name"></span><a href="/logout" style="font-family:var(--mono);font-size:.56rem;color:var(--muted);text-decoration:none;margin-left:.4rem">[esci]</a></div>
+      <a href="/admin.html" class="btn-nav">Admin →</a>
     </div>
-    <a href="/admin.html" class="nav-admin">⚙ Admin</a>
   </div>
 </nav>
 
+<!-- HERO -->
 <section class="hero" id="home">
-  <div class="hero-left">
-    <div class="hero-eyebrow">IT Infrastructure & Cloud Expert</div>
-    <h1 class="hero-title">Azure.<br><span class="italic">Security.</span><br><span class="glow">Expertise.</span></h1>
-    <p class="hero-subtitle">Deep dives tecnici per professionisti IT</p>
-    <p class="hero-desc">Guide, architetture e soluzioni su <strong>Microsoft Azure</strong>, <strong>Microsoft 365</strong>, <strong>Security</strong>, <strong>FortiNet</strong> e ambienti <strong>Multicloud</strong>. Contenuti reali, da esperienze reali sul campo.</p>
-    <div class="hero-badges">
-      <span class="hbadge hb-az">Azure</span>
-      <span class="hbadge hb-m3">Microsoft 365</span>
-      <span class="hbadge hb-sc">Security</span>
-      <span class="hbadge hb-ft">FortiNet</span>
-      <span class="hbadge hb-cl">Multicloud</span>
-    </div>
-    <div class="hero-ctas">
-      <a href="#articles" class="btn-p">Leggi gli articoli</a>
-      <a href="#about" class="btn-g">Chi sono →</a>
-    </div>
+  <div class="hero-bg" aria-hidden="true">AZURE</div>
+  <div class="hero-bar">
+    <div class="hbar-l">Vol. I · 2025 — IT Infrastructure Blog</div>
+    <div class="hbar-r"><span id="hdate"></span><span>La Spezia, IT</span></div>
   </div>
-  <div class="hero-right" id="hero-featured"></div>
-</section>
-
-<div class="marquee-wrap"><div class="marquee-inner" id="marquee"></div></div>
-
-<section class="section dark" id="articles">
-  <div class="sec-hdr reveal">
-    <div><div class="sec-label">Contenuti tecnici</div><div class="sec-title">Articoli <em>&amp; Guide</em></div></div>
-  </div>
-  <div class="filter-bar reveal" id="filter-bar">
-    <button class="filter-btn active" data-cat="all">Tutti</button>
-    <button class="filter-btn" data-cat="azure">Azure</button>
-    <button class="filter-btn" data-cat="m365">Microsoft 365</button>
-    <button class="filter-btn" data-cat="security">Security</button>
-    <button class="filter-btn" data-cat="fortinet">FortiNet</button>
-    <button class="filter-btn" data-cat="cloud">Multicloud</button>
-  </div>
-  <div id="articles-grid"><div class="grid-loading">Caricamento articoli...</div></div>
-</section>
-
-<section class="section" id="about">
-  <div class="about-wrap">
-    <div class="about-left reveal">
-      <div class="sec-label">Chi sono</div>
-      <h2>Infrastruttura,<br>Cloud e <em>Sicurezza.</em><br>Sul campo.</h2>
-      <p>Lavoro da anni in ambito IT infrastructure con un focus crescente sulle tecnologie Microsoft e sulla sicurezza enterprise. La mia esperienza spazia dall'amministrazione di sistemi on-premises alla progettazione di soluzioni cloud ibride.</p>
-      <p>Ho una forte expertise su <strong>Azure</strong> (networking, identità, governance), <strong>Microsoft 365 Business Premium</strong>, <strong>Defender for Business</strong>, <strong>Intune</strong>, <strong>Purview</strong> e sulle soluzioni <strong>Fortinet</strong>.</p>
-      <p>Questo blog supporta il percorso verso il programma <strong>Microsoft MVP</strong>.</p>
-      <div class="cert-bar">
-        <span class="cert">AZ-104</span><span class="cert">MS-900</span><span class="cert">SC-900</span><span class="cert">FortiGate NSE</span>
+  <div class="hero-main">
+    <div class="hero-l">
+      <div class="hero-eyebrow">IT Infrastructure &amp; Cloud Expert</div>
+      <h1 class="htitle">Azure.<br><em>Sicurezza.</em><br><span class="out">Expertise.</span></h1>
+      <p class="hero-sub">Deep dives tecnici su <strong>Microsoft Azure</strong>, <strong>Microsoft 365</strong>, <strong>Security</strong>, <strong>FortiNet</strong> e <strong>Multicloud</strong>. Guide concrete nate dall'esperienza sul campo.</p>
+      <div class="hero-tags">
+        <span class="htag">Azure</span><span class="htag">Microsoft 365</span><span class="htag">Zero Trust</span><span class="htag">FortiNet</span><span class="htag">OCI · AWS</span><span class="htag">→ Microsoft MVP</span>
+      </div>
+      <div class="hero-btns">
+        <a href="#articles" class="bi">Leggi gli articoli</a>
+        <a href="#about" class="bo">Chi sono</a>
       </div>
     </div>
-    <div class="skills-panel reveal" id="skills-panel">
-      <div class="skill-row"><div class="skill-info"><span class="skill-name">Microsoft Azure</span><span class="skill-lvl">Expert</span></div><div class="skill-track"><div class="skill-fill" data-w="90" style="background:#4f8ef7"></div></div></div>
-      <div class="skill-row"><div class="skill-info"><span class="skill-name">Microsoft 365</span><span class="skill-lvl">Expert</span></div><div class="skill-track"><div class="skill-fill" data-w="92" style="background:#e05c5c"></div></div></div>
-      <div class="skill-row"><div class="skill-info"><span class="skill-name">Microsoft Security</span><span class="skill-lvl">Advanced</span></div><div class="skill-track"><div class="skill-fill" data-w="85" style="background:#3fba7c"></div></div></div>
-      <div class="skill-row"><div class="skill-info"><span class="skill-name">FortiNet</span><span class="skill-lvl">Advanced</span></div><div class="skill-track"><div class="skill-fill" data-w="85" style="background:#f07340"></div></div></div>
-      <div class="skill-row"><div class="skill-info"><span class="skill-name">Multicloud (OCI · AWS)</span><span class="skill-lvl">Proficient</span></div><div class="skill-track"><div class="skill-fill" data-w="72" style="background:#9f6ef5"></div></div></div>
-      <div class="skill-row"><div class="skill-info"><span class="skill-name">Network & Infrastructure</span><span class="skill-lvl">Expert</span></div><div class="skill-track"><div class="skill-fill" data-w="95" style="background:#06b6d4"></div></div></div>
+    <div class="hero-r">
+      <div class="hstat"><div class="hstat-n" id="hart">—</div><div class="hstat-l">Articoli</div></div>
+      <div class="hstat"><div class="hstat-n">5</div><div class="hstat-l">Aree tecnica</div></div>
+      <div class="hstat"><div class="hstat-n">10+</div><div class="hstat-l">Anni esp.</div></div>
     </div>
+  </div>
+  <div class="hero-foot">
+    <div class="hf-txt">Scroll</div>
+    <div class="hf-rule"></div>
+    <div class="hf-txt">↓</div>
   </div>
 </section>
 
-<section class="section dark" id="topics">
-  <div class="sec-hdr reveal"><div><div class="sec-label">Aree tematiche</div><div class="sec-title">Cosa <em>tratto</em></div></div></div>
-  <div class="topics-grid reveal">
-    <a class="topic-card" onclick="setFilter('azure')" style="--tc-color:#4f8ef7"><span class="topic-icon">☁️</span><div class="topic-name">Azure</div><div class="topic-sub">Networking · Identity · Governance</div></a>
-    <a class="topic-card" onclick="setFilter('m365')" style="--tc-color:#e05c5c"><span class="topic-icon">📧</span><div class="topic-name">Microsoft 365</div><div class="topic-sub">Exchange · Teams · Intune · Purview</div></a>
-    <a class="topic-card" onclick="setFilter('security')" style="--tc-color:#3fba7c"><span class="topic-icon">🛡️</span><div class="topic-name">Security</div><div class="topic-sub">Defender · Zero Trust · Compliance</div></a>
-    <a class="topic-card" onclick="setFilter('fortinet')" style="--tc-color:#f07340"><span class="topic-icon">🔥</span><div class="topic-name">FortiNet</div><div class="topic-sub">FortiGate · FortiSASE · FortiEMS</div></a>
-    <a class="topic-card" onclick="setFilter('cloud')" style="--tc-color:#9f6ef5"><span class="topic-icon">🌐</span><div class="topic-name">Multicloud</div><div class="topic-sub">OCI · AWS · Hybrid Architecture</div></a>
-  </div>
-</section>
+<!-- TICKER -->
+<div class="ticker" aria-hidden="true"><div class="ticker-t" id="tkr"></div></div>
 
-<section class="section" id="mvp">
-  <div class="mvp-grid">
-    <div class="mvp-text reveal">
-      <div class="sec-label">Il percorso</div>
-      <h2>Verso il<br>Microsoft MVP</h2>
-      <p>Il programma <strong>Microsoft Most Valuable Professional</strong> riconosce i professionisti della community che condividono conoscenza e supportano l'ecosistema Microsoft.</p>
-      <p>Questo blog è il principale strumento di contributo: guide approfondite, soluzioni a problemi reali, contenuti che colmano i gap della documentazione ufficiale.</p>
-      <br/><a href="#articles" class="btn-p">Leggi gli articoli</a>
-    </div>
-    <div class="mvp-steps reveal">
-      <div class="mvp-step"><span class="ms-num">01</span><div><div class="ms-title">Contenuto tecnico di qualità</div><div class="ms-desc">Articoli su scenari reali, non semplici ricopiature della documentazione.</div></div></div>
-      <div class="mvp-step"><span class="ms-num">02</span><div><div class="ms-title">Community & Condivisione</div><div class="ms-desc">Forum, LinkedIn, Microsoft Q&A: supporto diretto ai colleghi IT.</div></div></div>
-      <div class="mvp-step"><span class="ms-num">03</span><div><div class="ms-title">Speaker & Webinar</div><div class="ms-desc">Presentazioni a eventi partner, community meetup e webinar tecnici.</div></div></div>
-      <div class="mvp-step"><span class="ms-num">04</span><div><div class="ms-title">Consistenza nel tempo</div><div class="ms-desc">Pubblicazione costante e presenza riconoscibile nella community.</div></div></div>
-    </div>
+<!-- ARTICLES -->
+<div id="articles" class="sf">
+  <div class="art-hdr reveal">
+    <div><div class="ey">Contenuti tecnici</div><div class="st">Articoli <em>&amp; Guide</em></div></div>
   </div>
-</section>
+  <div class="fstrip reveal" id="fb-wrap">
+    <button class="fb on" data-c="all">Tutti</button>
+    <button class="fb" data-c="azure">Azure</button>
+    <button class="fb" data-c="m365">Microsoft 365</button>
+    <button class="fb" data-c="security">Security</button>
+    <button class="fb" data-c="fortinet">FortiNet</button>
+    <button class="fb" data-c="cloud">Multicloud</button>
+  </div>
+  <div id="ag"><div class="gl">Caricamento articoli...</div></div>
+</div>
 
-<section class="section dark" id="contact">
-  <div class="contact-inner reveal">
-    <div class="sec-label" style="justify-content:center;display:flex">Contatti</div>
-    <h2>Parliamo di<br><em>tecnologia</em></h2>
-    <p>Hai domande tecniche, vuoi collaborare o semplicemente connetterti?</p>
-    <div class="social-row">
-      <a href="https://linkedin.com/in/TUO-PROFILO" class="soc-btn" target="_blank">LinkedIn</a>
-      <a href="https://twitter.com/TUO-HANDLE" class="soc-btn" target="_blank">Twitter / X</a>
-      <a href="https://github.com/TUO-UTENTE" class="soc-btn" target="_blank">GitHub</a>
-      <a href="mailto:tua@email.com" class="soc-btn">Email</a>
+<!-- ABOUT -->
+<div class="sf" id="about">
+  <div class="sw">
+    <div class="ag reveal-wrap">
+      <div class="ag-l reveal">
+        <div class="an">01</div>
+        <div class="ey">Chi sono</div>
+        <h2>Infrastruttura,<br>Cloud e <em>Sicurezza.</em><br>Sul campo.</h2>
+        <p>Lavoro da anni in ambito IT infrastructure con un focus crescente sulle tecnologie Microsoft e sulla sicurezza enterprise. La mia esperienza spazia dall'amministrazione di sistemi on-premises alla progettazione di soluzioni cloud ibride.</p>
+        <p>Forte expertise su <strong>Azure</strong> (networking, identità, governance), <strong>Microsoft 365 Business Premium</strong>, <strong>Defender for Business</strong>, <strong>Intune</strong>, <strong>Purview</strong> e soluzioni Fortinet (FortiGate, FortiSASE, FortiEMS).</p>
+        <p>Questo blog documenta la conoscenza acquisita sul campo e supporta il percorso verso il programma <strong>Microsoft MVP</strong>.</p>
+        <div class="certs"><span class="cert">AZ-104</span><span class="cert">MS-900</span><span class="cert">SC-900</span><span class="cert">FortiGate NSE</span></div>
+      </div>
+      <div class="reveal" id="skills-p">
+        <div class="ey" style="margin-bottom:1.5rem">Stack tecnico</div>
+        <div class="sl">
+          <div class="si"><span class="sn">Microsoft Azure</span><div class="sb2"><div class="sf2" data-w="90"></div></div><span class="slv">Expert</span></div>
+          <div class="si"><span class="sn">Microsoft 365</span><div class="sb2"><div class="sf2" data-w="92"></div></div><span class="slv">Expert</span></div>
+          <div class="si"><span class="sn">Microsoft Security</span><div class="sb2"><div class="sf2" data-w="85"></div></div><span class="slv">Advanced</span></div>
+          <div class="si"><span class="sn">FortiNet</span><div class="sb2"><div class="sf2" data-w="85"></div></div><span class="slv">Advanced</span></div>
+          <div class="si"><span class="sn">Multicloud (OCI · AWS)</span><div class="sb2"><div class="sf2" data-w="72"></div></div><span class="slv">Proficient</span></div>
+          <div class="si"><span class="sn">Network &amp; Infra</span><div class="sb2"><div class="sf2" data-w="95"></div></div><span class="slv">Expert</span></div>
+        </div>
+      </div>
     </div>
   </div>
-</section>
+</div>
+
+<!-- TOPICS -->
+<div class="sf" id="topics">
+  <div class="sw" style="padding-bottom:2rem">
+    <div class="ey reveal">Aree tematiche</div>
+    <div class="st reveal" style="margin-bottom:2.5rem">Cosa <em>tratto</em></div>
+  </div>
+  <div class="tg reveal">
+    <a class="ti2" onclick="setF('azure')" style="--tc:#1a5fb4"><div class="tn2">01</div><div class="tname">Azure</div><div class="tsub">Networking<br>Identity · Governance</div></a>
+    <a class="ti2" onclick="setF('m365')" style="--tc:#a51d2d"><div class="tn2">02</div><div class="tname">Microsoft 365</div><div class="tsub">Exchange · Teams<br>Intune · Purview</div></a>
+    <a class="ti2" onclick="setF('security')" style="--tc:#1a6a3e"><div class="tn2">03</div><div class="tname">Security</div><div class="tsub">Defender · Zero Trust<br>Compliance</div></a>
+    <a class="ti2" onclick="setF('fortinet')" style="--tc:#8a3500"><div class="tn2">04</div><div class="tname">FortiNet</div><div class="tsub">FortiGate · FortiSASE<br>FortiEMS</div></a>
+    <a class="ti2" onclick="setF('cloud')" style="--tc:#5c3696"><div class="tn2">05</div><div class="tname">Multicloud</div><div class="tsub">OCI · AWS<br>Hybrid Architecture</div></a>
+  </div>
+</div>
+
+<!-- MVP -->
+<div class="sf" id="mvp">
+  <div class="sw">
+    <div class="ml">
+      <div class="mt reveal">
+        <div class="an">02</div>
+        <div class="ey">Il percorso</div>
+        <h2>Verso il Microsoft MVP</h2>
+        <p>Il programma <strong>Microsoft Most Valuable Professional</strong> riconosce i professionisti della community che condividono conoscenza e supportano l'ecosistema Microsoft.</p>
+        <p>Questo blog è il principale strumento di contributo: guide approfondite su scenari reali, contenuti che colmano i gap della documentazione ufficiale.</p>
+        <br/><a href="#articles" class="bi">Leggi gli articoli</a>
+      </div>
+      <div class="mp reveal">
+        <div class="mpi"><span class="mn">01</span><div><div class="mt2">Contenuto tecnico</div><div class="md">Articoli su scenari reali, non semplici ricopiature della documentazione.</div></div></div>
+        <div class="mpi"><span class="mn">02</span><div><div class="mt2">Community</div><div class="md">Forum, LinkedIn, Microsoft Q&A: supporto diretto ai colleghi IT.</div></div></div>
+        <div class="mpi"><span class="mn">03</span><div><div class="mt2">Speaker &amp; Webinar</div><div class="md">Presentazioni a eventi partner, community meetup e webinar tecnici.</div></div></div>
+        <div class="mpi"><span class="mn">04</span><div><div class="mt2">Consistenza</div><div class="md">Pubblicazione regolare e presenza riconoscibile nella community Microsoft.</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT -->
+<div class="sf" id="contact">
+  <div class="sw">
+    <div class="cl2">
+      <div class="cl2-l reveal">
+        <div class="an">03</div>
+        <h2>Parliamo<br>di <em>tecno-<br>logia.</em></h2>
+        <p>Hai domande tecniche, vuoi collaborare o semplicemente connetterti con un professionista IT?</p>
+      </div>
+      <div class="ss reveal">
+        <a href="https://linkedin.com/in/TUO-PROFILO" class="sl2" target="_blank"><span>LinkedIn</span><span class="sl2-arr">→</span></a>
+        <a href="https://twitter.com/TUO-HANDLE" class="sl2" target="_blank"><span>Twitter / X</span><span class="sl2-arr">→</span></a>
+        <a href="https://github.com/TUO-UTENTE" class="sl2" target="_blank"><span>GitHub</span><span class="sl2-arr">→</span></a>
+        <a href="mailto:tua@email.com" class="sl2"><span>Email</span><span class="sl2-arr">→</span></a>
+      </div>
+    </div>
+  </div>
+</div>
 
 <footer>
-  <div class="fl"><em>F</em>abrizio</div>
-  <div class="fc">© 2025 — IT Infrastructure & Cloud Expert</div>
-  <div class="fc">On the road to Microsoft MVP</div>
+  <div class="fl">F<b>.</b></div>
+  <div class="fn"><a href="#articles">Articoli</a><a href="#about">About</a><a href="#mvp">MVP</a><a href="/admin.html">Admin</a></div>
+  <div class="fc">© 2025 — On the road to Microsoft MVP</div>
 </footer>
 
-<!-- ARTICLE MODAL -->
-<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
-  <div class="modal-box">
-    <button class="modal-close" onclick="closeModal()">✕</button>
-    <div class="modal-head">
-      <div id="m-cat"></div>
-      <div class="modal-title" id="m-title"></div>
-      <div class="modal-meta" id="m-meta"></div>
-    </div>
-    <div class="modal-body" id="m-body"></div>
+<!-- MODAL -->
+<div class="mov" id="modal" onclick="if(event.target===this)cm()">
+  <div class="mb">
+    <div class="ms"></div>
+    <button class="mc" onclick="cm()">✕</button>
+    <div class="mh"><div id="m-cat"></div><div class="mht" id="m-title"></div><div class="mm" id="m-meta"></div></div>
+    <div class="mbod" id="m-body"></div>
   </div>
 </div>
 
 <script>
-// ═══ CURSOR ═══
-const cursor=document.getElementById('cursor'),ring=document.getElementById('cursor-ring');
+// CURSOR
+const cr=document.getElementById('cr'),crr=document.getElementById('crr');
 let mx=0,my=0,rx=0,ry=0;
-document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px'});
-(function ar(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(ar)})();
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cr.style.left=mx+'px';cr.style.top=my+'px'});
+(function a(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;crr.style.left=rx+'px';crr.style.top=ry+'px';requestAnimationFrame(a)})();
 
-// ═══ CANVAS ═══
-const canvas=document.getElementById('bg-canvas'),ctx=canvas.getContext('2d');
-let W,H,pts=[];
-function resize(){W=canvas.width=innerWidth;H=canvas.height=innerHeight;pts=[];for(let i=0;i<55;i++)pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.22,vy:(Math.random()-.5)*.22,r:Math.random()*1.5+.4})}
-function draw(){
-  ctx.clearRect(0,0,W,H);
-  ctx.strokeStyle='rgba(79,142,247,0.025)';ctx.lineWidth=1;
-  for(let x=0;x<W;x+=60){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
-  for(let y=0;y<H;y+=60){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
-  for(let i=0;i<pts.length;i++){
-    for(let j=i+1;j<pts.length;j++){const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<130){ctx.strokeStyle=`rgba(79,142,247,${(1-d/130)*.1})`;ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.stroke()}}
-    pts[i].x+=pts[i].vx;pts[i].y+=pts[i].vy;
-    if(pts[i].x<0||pts[i].x>W)pts[i].vx*=-1;
-    if(pts[i].y<0||pts[i].y>H)pts[i].vy*=-1;
-    ctx.fillStyle='rgba(79,142,247,0.45)';ctx.beginPath();ctx.arc(pts[i].x,pts[i].y,pts[i].r,0,Math.PI*2);ctx.fill();
-  }
-  requestAnimationFrame(draw);
+// DATE
+document.getElementById('hdate').textContent=new Date().toLocaleDateString('it-IT',{day:'2-digit',month:'long',year:'numeric'});
+
+// AUTH
+async function loadUser(){
+  try{const r=await fetch('/.auth/me');if(!r.ok)return;const d=await r.json();const u=d.clientPrincipal;if(u){const n=(u.userDetails||u.userId||'').split('@')[0]||'Admin';document.getElementById('nav-name').textContent=n;document.getElementById('nav-av').textContent=n[0].toUpperCase();document.getElementById('nu').classList.add('show')}}catch(e){}
 }
-window.addEventListener('resize',resize);resize();draw();
+loadUser();
 
-// ═══ AUTH USER INFO ═══
-async function loadUserInfo(){
-  try{
-    const r=await fetch('/.auth/me');
-    if(!r.ok)return;
-    const data=await r.json();
-    const user=data.clientPrincipal;
-    if(user){
-      const nameEl=document.getElementById('user-name');
-      const avatarEl=document.getElementById('user-avatar');
-      const infoEl=document.getElementById('user-info');
-      const name=user.userDetails||user.userId||'Admin';
-      nameEl.textContent=name.split('@')[0];
-      avatarEl.textContent=name[0].toUpperCase();
-      infoEl.classList.add('show');
-    }
-  }catch(e){}
-}
-loadUserInfo();
+// DATA
+const CCAT={azure:'cc-azure',m365:'cc-m365',security:'cc-security',fortinet:'cc-fortinet',cloud:'cc-cloud'};
+const CLBL={azure:'Azure',m365:'Microsoft 365',security:'Security',fortinet:'FortiNet',cloud:'Multicloud'};
+let arts=[],filt='all';
 
-// ═══ DATA ═══
-const CAT_COLORS={azure:'cc-azure',m365:'cc-m365',security:'cc-security',fortinet:'cc-fortinet',cloud:'cc-cloud'};
-const CAT_LABELS={azure:'Azure',m365:'Microsoft 365',security:'Security',fortinet:'FortiNet',cloud:'Multicloud'};
-const CAT_ICONS={azure:'☁️',m365:'📧',security:'🛡️',fortinet:'🔥',cloud:'🌐'};
-const CAT_BG={azure:'linear-gradient(135deg,#0d1a30,#091525)',m365:'linear-gradient(135deg,#2a0d0d,#1a0808)',security:'linear-gradient(135deg,#0a2016,#061510)',fortinet:'linear-gradient(135deg,#2a1205,#1a0d03)',cloud:'linear-gradient(135deg,#160a2a,#0d0618)'};
-let allArticles=[];
-
-async function loadArticles(){
-  try{
-    // Prova prima la API (Azure Blob Storage)
-    const r=await fetch('/api/articles');
-    if(r.ok){
-      const data=await r.json();
-      if(Array.isArray(data)&&data.length>0){allArticles=data;return}
-    }
-  }catch(e){}
-  try{
-    // Fallback al file statico
-    const r=await fetch('/data/articles.json');
-    if(r.ok)allArticles=await r.json();
-  }catch(e){allArticles=[]}
+async function load(){
+  try{const r=await fetch('/api/articles');if(r.ok){const d=await r.json();if(Array.isArray(d)&&d.length){arts=d;return}}}catch(e){}
+  try{const r=await fetch('/data/articles.json');if(r.ok)arts=await r.json()}catch(e){arts=[]}
 }
 
-// ═══ HERO ═══
-function renderHero(){
-  const feat=allArticles.filter(a=>a.published).find(a=>a.featured)||allArticles.find(a=>a.published);
-  if(!feat)return;
-  const cc=CAT_COLORS[feat.category]||'cc-azure';
-  const cl=CAT_LABELS[feat.category]||feat.category;
-  const bg=CAT_BG[feat.category]||CAT_BG.azure;
-  document.getElementById('hero-featured').innerHTML=`
-    <div class="hero-card" onclick="openArticle('${feat.id}')">
-      <div class="hc-img" style="background:${bg}">${CAT_ICONS[feat.category]||'📄'}</div>
-      <div class="hc-body">
-        <span class="hc-cat ${cc}">${cl}</span>
-        <div class="hc-title">${feat.title}</div>
-        <div class="hc-excerpt">${feat.excerpt}</div>
-        <div class="hc-footer">
-          <span class="hc-date">${formatDate(feat.date)}</span>
-          <span class="hc-read">Leggi l'articolo →</span>
-        </div>
-      </div>
+function renderArt(f){
+  filt=f||filt;
+  const a=arts.filter(x=>x.published&&(filt==='all'||x.category===filt));
+  const g=document.getElementById('ag');
+  if(!a.length){g.innerHTML='<div class="no-a">Nessun articolo in questa categoria.</div>';return}
+  let html='';
+  a.forEach((x,i)=>{
+    let col='c4';
+    if(filt!=='all'){if(i===0)col='c8';else if(i%3===2)col='c12';}
+    else{if(i===0)col='c8';}
+    const cc=CCAT[x.category]||'cc-azure',cl=CLBL[x.category]||x.category;
+    html+=`<div class="ac ${col}" onclick="oa('${x.id}')">
+      <div class="ac-no">№ ${String(i+1).padStart(2,'0')}</div>
+      <span class="ac-cat ${cc}">${cl}</span>
+      <div class="ac-t">${x.title}</div>
+      <div class="ac-x">${x.excerpt}</div>
+      <div class="ac-ft"><span class="ac-d">${fd(x.date)}</span><span class="ac-arr">→</span></div>
     </div>`;
+  });
+  g.innerHTML=html;
 }
 
-// ═══ ARTICLES ═══
-let currentFilter='all';
-function renderArticles(filter){
-  currentFilter=filter||currentFilter;
-  const arts=allArticles.filter(a=>a.published&&(currentFilter==='all'||a.category===currentFilter));
-  const grid=document.getElementById('articles-grid');
-  if(!arts.length){grid.innerHTML='<div class="no-articles">Nessun articolo in questa categoria ancora.</div>';return}
-  let first=true;
-  grid.innerHTML=arts.map(a=>{
-    const cc=CAT_COLORS[a.category]||'cc-azure';
-    const cl=CAT_LABELS[a.category]||a.category;
-    const feat=first&&currentFilter==='all'?'featured':'';
-    first=false;
-    return `<div class="art-card ${feat}" onclick="openArticle('${a.id}')">
-      <span class="art-cat ${cc}">${cl}</span>
-      <div class="art-title">${a.title}</div>
-      <div class="art-excerpt">${a.excerpt}</div>
-      <div class="art-footer"><span class="art-date">${formatDate(a.date)}</span><span class="art-arrow">→</span></div>
-    </div>`;
-  }).join('');
-}
-
-function setFilter(cat){
-  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.toggle('active',b.dataset.cat===cat));
-  renderArticles(cat);
+function setF(c){
+  document.querySelectorAll('.fb').forEach(b=>b.classList.toggle('on',b.dataset.c===c));
+  renderArt(c);
   document.getElementById('articles').scrollIntoView({behavior:'smooth'});
 }
 
-document.getElementById('filter-bar').addEventListener('click',e=>{
-  const btn=e.target.closest('.filter-btn');
-  if(!btn)return;
-  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  renderArticles(btn.dataset.cat);
+document.getElementById('fb-wrap').addEventListener('click',e=>{
+  const b=e.target.closest('.fb');if(!b)return;
+  document.querySelectorAll('.fb').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');renderArt(b.dataset.c);
 });
 
-// ═══ MARQUEE ═══
-function renderMarquee(){
-  const items=['Azure','Microsoft 365','Zero Trust','FortiGate','Security','OCI','AWS','Intune','Defender','Purview','FortiSASE','Entra ID'];
-  const html=items.map(i=>`<span class="marquee-item">${i}</span>`).join('');
-  document.getElementById('marquee').innerHTML=html+html;
-}
+// TICKER
+(()=>{
+  const items=['Azure Networking','Microsoft 365','Zero Trust','FortiGate HA','Entra ID','Intune MDM','Purview','FortiSASE','OCI Interconnect','Defender for Business','Microsoft MVP Path'];
+  const h=items.map(i=>`<span class="ti">${i}</span>`).join('');
+  document.getElementById('tkr').innerHTML=h+h;
+})();
 
-// ═══ MODAL ═══
-function openArticle(id){
-  const art=allArticles.find(a=>a.id===id);if(!art)return;
-  const cc=CAT_COLORS[art.category]||'cc-azure';
-  const cl=CAT_LABELS[art.category]||art.category;
-  document.getElementById('m-cat').innerHTML=`<span class="art-cat ${cc}">${cl}</span>`;
-  document.getElementById('m-title').textContent=art.title;
-  document.getElementById('m-meta').innerHTML=`<span>${formatDate(art.date)}</span>`;
-  document.getElementById('m-body').innerHTML=art.content||`<p>${art.excerpt}</p>`;
+// MODAL
+function oa(id){
+  const a=arts.find(x=>x.id===id);if(!a)return;
+  document.getElementById('m-cat').innerHTML=`<span class="ac-cat ${CCAT[a.category]||'cc-azure'}">${CLBL[a.category]||a.category}</span>`;
+  document.getElementById('m-title').textContent=a.title;
+  document.getElementById('m-meta').innerHTML=`<span>${fd(a.date)}</span>`;
+  document.getElementById('m-body').innerHTML=a.content||`<p>${a.excerpt}</p>`;
   document.getElementById('modal').classList.add('open');
   document.body.style.overflow='hidden';
 }
-function closeModal(){document.getElementById('modal').classList.remove('open');document.body.style.overflow=''}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+function cm(){document.getElementById('modal').classList.remove('open');document.body.style.overflow=''}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')cm()});
 
-// ═══ REVEAL + SKILLS ═══
-let skillsDone=false;
-const obs=new IntersectionObserver(entries=>{
-  entries.forEach(e=>{
+// REVEAL + SKILLS
+let skDone=false;
+const obs=new IntersectionObserver(en=>{
+  en.forEach(e=>{
     if(e.isIntersecting){
       e.target.classList.add('in');
-      if(e.target.id==='skills-panel'&&!skillsDone){
-        skillsDone=true;
-        e.target.querySelectorAll('.skill-fill').forEach(el=>setTimeout(()=>{el.style.width=el.dataset.w+'%'},300));
+      if(e.target.id==='skills-p'&&!skDone){
+        skDone=true;
+        setTimeout(()=>e.target.querySelectorAll('.sf2').forEach(el=>el.style.width=el.dataset.w+'%'),200);
       }
     }
   });
-},{threshold:.15});
+},{threshold:.12});
 document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
 
-// ═══ UTILS ═══
-function formatDate(d){
-  if(!d)return'';
-  const [y,m,day]=d.split('-');
-  const months=['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
-  return`${parseInt(day)} ${months[parseInt(m)-1]} ${y}`;
-}
+// UTILS
+function fd(d){if(!d)return'';const[y,m,day]=d.split('-');const mo=['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];return`${parseInt(day)} ${mo[parseInt(m)-1]} ${y}`}
 
-// ═══ INIT ═══
-renderMarquee();
-loadArticles().then(()=>{renderHero();renderArticles('all')});
+// INIT
+load().then(()=>{renderArt('all');document.getElementById('hart').textContent=arts.filter(a=>a.published).length});
 </script>
 </body>
 </html>

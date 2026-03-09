@@ -1,242 +1,268 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>Admin — Gestione Articoli</title>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Admin — Fabrizio Blog</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Cormorant+Garamond:ital,wght@0,700;1,700&display=swap" rel="stylesheet"/>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#080b14;--bg2:#0c1020;--bg3:#111727;--bg4:#161d2e;
-  --border:rgba(255,255,255,.07);--border2:rgba(255,255,255,.04);
-  --text:#c4cce0;--muted:#556070;--white:#eef2ff;
-  --accent:#4f8ef7;--accent2:#7eb8ff;--danger:#e05c5c;--success:#3fba7c;--warn:#f0a060;
-  --sans:'DM Sans',sans-serif;--mono:'IBM Plex Mono',monospace;--serif:'Playfair Display',serif;
-  --sidebar:250px;
+  --bg:#0c0f18;--bg2:#111520;--bg3:#171c2c;--bg4:#1e2436;
+  --bd:rgba(255,255,255,.07);--bd2:rgba(255,255,255,.04);
+  --tx:#c2cce0;--mu:#55627a;--wh:#e8eeff;
+  --ac:#e8c86e;--ac2:#f0d890; /* gold accent */
+  --red:#e05040;--grn:#3db87a;--blu:#4f8ef7;--ora:#e07840;--pur:#9060e0;
+  --body:'Outfit',sans-serif;--mono:'JetBrains Mono',monospace;--disp:'Cormorant Garamond',serif;
+  --sw:255px;
 }
 html,body{height:100%}
-body{background:var(--bg);color:var(--text);font-family:var(--sans);display:flex;overflow:hidden}
-::-webkit-scrollbar{width:3px;height:3px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(79,142,247,.3);border-radius:2px}
+body{background:var(--bg);color:var(--tx);font-family:var(--body);display:flex;overflow:hidden}
+::-webkit-scrollbar{width:3px;height:3px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(232,200,110,.3);border-radius:2px}
 
-/* SIDEBAR */
-.sidebar{width:var(--sidebar);background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100vh;flex-shrink:0;position:fixed;left:0;top:0;z-index:50}
-.sb-logo{padding:1.5rem 1.5rem 1rem;border-bottom:1px solid var(--border2)}
-.sb-logo a{font-family:var(--serif);font-style:italic;font-size:1.15rem;color:var(--white);text-decoration:none}
-.sb-logo a em{font-style:normal;color:var(--accent)}
-.sb-tag{font-family:var(--mono);font-size:.58rem;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin-top:.2rem}
-.sb-user{padding:.85rem 1.5rem;background:rgba(79,142,247,.05);border-bottom:1px solid var(--border2);display:flex;align-items:center;gap:.75rem}
-.sb-avatar{width:30px;height:30px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:.78rem;color:#fff;font-weight:600;flex-shrink:0}
-.sb-user-name{font-size:.8rem;font-weight:500;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sb-user-role{font-family:var(--mono);font-size:.58rem;color:var(--success);letter-spacing:.06em}
-.sb-nav{flex:1;padding:1.25rem .75rem;overflow-y:auto}
-.sb-section{font-family:var(--mono);font-size:.58rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);padding:0 .75rem .6rem;margin-top:1rem}
-.sb-link{display:flex;align-items:center;gap:.75rem;padding:.65rem .75rem;border-radius:6px;font-size:.85rem;font-weight:500;color:var(--muted);text-decoration:none;cursor:pointer;border:none;background:none;width:100%;text-align:left;transition:all .18s;margin-bottom:.15rem}
-.sb-link .ico{width:18px;text-align:center;font-size:.9rem;flex-shrink:0}
-.sb-link:hover{background:rgba(255,255,255,.04);color:var(--text)}
-.sb-link.active{background:rgba(79,142,247,.12);color:var(--accent2)}
-.sb-link.danger:hover{background:rgba(224,92,92,.08);color:var(--danger)}
-.sb-bottom{padding:1rem .75rem;border-top:1px solid var(--border2);display:flex;flex-direction:column;gap:.25rem}
-.sb-ext{display:flex;align-items:center;gap:.65rem;padding:.65rem .75rem;border-radius:6px;font-size:.82rem;font-weight:500;color:var(--muted);text-decoration:none;transition:all .18s}
-.sb-ext:hover{background:rgba(255,255,255,.04);color:var(--accent)}
+/* ── SIDEBAR ── */
+.sb{width:var(--sw);background:var(--bg2);border-right:1px solid var(--bd);display:flex;flex-direction:column;height:100vh;position:fixed;left:0;top:0;z-index:50;flex-shrink:0}
+.sb-logo{padding:1.5rem 1.5rem 1.1rem;border-bottom:1px solid var(--bd2);display:flex;align-items:center;gap:.75rem}
+.sb-logo-text{font-family:var(--disp);font-style:italic;font-size:1.25rem;color:var(--wh);text-decoration:none}
+.sb-logo-text b{font-style:normal;color:var(--ac);font-weight:400}
+.sb-logo-badge{font-family:var(--mono);font-size:.52rem;letter-spacing:.12em;color:var(--mu);text-transform:uppercase;background:var(--bg3);padding:.2rem .55rem;border:1px solid var(--bd)}
+
+/* ROLE CARD */
+.role-card{margin:1rem;padding:1rem 1.1rem;border:1px solid var(--bd);border-radius:6px;position:relative;overflow:hidden}
+.role-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--rc,var(--ac))}
+.role-user{display:flex;align-items:center;gap:.7rem;margin-bottom:.65rem}
+.r-av{width:32px;height:32px;border-radius:50%;background:var(--rc,var(--ac));display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:600;color:var(--bg);flex-shrink:0}
+.r-name{font-size:.85rem;font-weight:500;color:var(--wh)}
+.r-email{font-family:var(--mono);font-size:.58rem;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r-badge{display:inline-flex;align-items:center;gap:.35rem;font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;padding:.22rem .65rem;border:1px solid;border-radius:20px}
+.rb-admin{color:var(--ac);border-color:rgba(232,200,110,.35);background:rgba(232,200,110,.08)}
+.rb-editor{color:var(--blu);border-color:rgba(79,142,247,.35);background:rgba(79,142,247,.08)}
+.rb-author{color:var(--grn);border-color:rgba(61,184,122,.35);background:rgba(61,184,122,.08)}
+.rb-unknown{color:var(--mu);border-color:rgba(85,98,122,.35);background:rgba(85,98,122,.08)}
+.r-perms{display:flex;flex-direction:column;gap:.3rem;margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--bd2)}
+.r-perm{font-family:var(--mono);font-size:.56rem;letter-spacing:.06em;color:var(--mu);display:flex;align-items:center;gap:.4rem}
+.r-perm .dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.dot-ok{background:var(--grn)}.dot-no{background:var(--bd);border:1px solid var(--bd)}
+
+/* NAV */
+.sb-nav{flex:1;padding:1rem .75rem;overflow-y:auto}
+.sb-sec{font-family:var(--mono);font-size:.56rem;letter-spacing:.18em;text-transform:uppercase;color:var(--mu);padding:0 .75rem .55rem;margin-top:1rem}
+.sl{display:flex;align-items:center;gap:.7rem;padding:.62rem .75rem;border-radius:5px;font-size:.835rem;font-weight:500;color:var(--mu);cursor:pointer;border:none;background:none;width:100%;text-align:left;transition:all .16s;margin-bottom:.12rem;text-decoration:none}
+.sl .ico{width:16px;text-align:center;font-size:.85rem;flex-shrink:0}
+.sl:hover{background:rgba(255,255,255,.04);color:var(--tx)}
+.sl.on{background:rgba(232,200,110,.1);color:var(--ac)}
+.sl.locked{opacity:.38;cursor:not-allowed;pointer-events:none}
+.sl.danger:hover{background:rgba(224,80,64,.08);color:var(--red)}
+.sb-bot{padding:1rem .75rem;border-top:1px solid var(--bd2);display:flex;flex-direction:column;gap:.2rem}
+.sb-ext{display:flex;align-items:center;gap:.65rem;padding:.6rem .75rem;border-radius:5px;font-size:.82rem;color:var(--mu);text-decoration:none;transition:all .16s}
+.sb-ext:hover{background:rgba(255,255,255,.04);color:var(--ac)}
 
 /* MAIN */
-.main{margin-left:var(--sidebar);flex:1;height:100vh;overflow-y:auto;display:flex;flex-direction:column}
-.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;flex-shrink:0}
-.topbar-left{}
-.topbar-title{font-size:1rem;font-weight:600;color:var(--white)}
-.topbar-sub{font-family:var(--mono);font-size:.62rem;color:var(--muted);margin-top:.1rem}
-.topbar-actions{display:flex;align-items:center;gap:.75rem}
+.main{margin-left:var(--sw);flex:1;height:100vh;overflow-y:auto;display:flex;flex-direction:column}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--bd);padding:.95rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;flex-shrink:0}
+.tb-l{}
+.tb-t{font-size:.98rem;font-weight:600;color:var(--wh)}
+.tb-s{font-family:var(--mono);font-size:.6rem;color:var(--mu);margin-top:.1rem}
+.tb-r{display:flex;align-items:center;gap:.7rem}
 
 /* BUTTONS */
-.btn{font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;padding:.55rem 1.25rem;border-radius:4px;border:none;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:.5rem;text-decoration:none}
-.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:#3a7de8;transform:translateY(-1px)}
-.btn-success{background:rgba(63,186,124,.12);color:var(--success);border:1px solid rgba(63,186,124,.25)}.btn-success:hover{background:rgba(63,186,124,.22)}
-.btn-danger{background:rgba(224,92,92,.1);color:var(--danger);border:1px solid rgba(224,92,92,.2)}.btn-danger:hover{background:rgba(224,92,92,.2)}
-.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
-.btn-warn{background:rgba(240,160,96,.1);color:var(--warn);border:1px solid rgba(240,160,96,.2)}.btn-warn:hover{background:rgba(240,160,96,.2)}
-.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
+.btn{font-family:var(--mono);font-size:.65rem;letter-spacing:.08em;text-transform:uppercase;padding:.52rem 1.2rem;border-radius:4px;border:none;cursor:pointer;transition:all .18s;display:inline-flex;align-items:center;gap:.45rem}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.b-gold{background:var(--ac);color:var(--bg)}.b-gold:hover:not(:disabled){background:var(--ac2)}
+.b-ink{background:rgba(255,255,255,.06);color:var(--tx);border:1px solid var(--bd)}.b-ink:hover:not(:disabled){border-color:var(--ac);color:var(--ac)}
+.b-red{background:rgba(224,80,64,.1);color:var(--red);border:1px solid rgba(224,80,64,.25)}.b-red:hover:not(:disabled){background:rgba(224,80,64,.2)}
+.b-grn{background:rgba(61,184,122,.1);color:var(--grn);border:1px solid rgba(61,184,122,.25)}.b-grn:hover:not(:disabled){background:rgba(61,184,122,.2)}
 
 /* CONTENT */
-.content{flex:1;padding:2rem}
+.cnt{flex:1;padding:2rem}
 
 /* STATS */
-.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem}
-.stat-card{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:1.25rem 1.5rem;position:relative;overflow:hidden}
-.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--sc-color,var(--accent))}
-.sc-num{font-size:1.9rem;font-weight:600;color:var(--white);letter-spacing:-.02em;line-height:1;margin-bottom:.3rem}
-.sc-label{font-family:var(--mono);font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.75rem}
+.sc{background:var(--bg3);border:1px solid var(--bd);border-radius:7px;padding:1.2rem 1.4rem;position:relative;overflow:hidden}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--sc,var(--ac))}
+.sc-n{font-size:1.85rem;font-weight:600;color:var(--wh);letter-spacing:-.025em;line-height:1;margin-bottom:.28rem}
+.sc-l{font-family:var(--mono);font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
 
 /* SYNC BAR */
-.sync-bar{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;gap:1rem;flex-wrap:wrap}
-.sync-info{display:flex;align-items:center;gap:.75rem}
-.sync-dot{width:8px;height:8px;border-radius:50%;background:var(--success);flex-shrink:0}
-.sync-dot.saving{background:var(--warn);animation:pulse 1s infinite}
-.sync-dot.error{background:var(--danger)}
-.sync-text{font-family:var(--mono);font-size:.7rem;color:var(--muted)}
-.sync-time{font-family:var(--mono);font-size:.65rem;color:var(--muted)}
+.sync{background:var(--bg3);border:1px solid var(--bd);border-radius:7px;padding:.85rem 1.4rem;display:flex;align-items:center;justify-content:space-between;margin-bottom:1.4rem;flex-wrap:wrap;gap:.75rem}
+.sync-i{display:flex;align-items:center;gap:.65rem}
+.sdot{width:7px;height:7px;border-radius:50%;background:var(--grn);flex-shrink:0;transition:background .3s}
+.sdot.saving{background:var(--ac);animation:pulse 1s infinite}
+.sdot.err{background:var(--red)}
+.stx{font-family:var(--mono);font-size:.68rem;color:var(--mu)}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
 
+/* ROLE INFO BAR */
+.role-info-bar{background:rgba(232,200,110,.06);border:1px solid rgba(232,200,110,.18);border-radius:7px;padding:.85rem 1.4rem;margin-bottom:1.4rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.role-info-bar.editor{background:rgba(79,142,247,.06);border-color:rgba(79,142,247,.18)}
+.role-info-bar.author{background:rgba(61,184,122,.06);border-color:rgba(61,184,122,.18)}
+.rib-icon{font-size:1.1rem;flex-shrink:0}
+.rib-text{font-size:.82rem;color:var(--tx);flex:1}
+.rib-text strong{font-weight:600}
+
 /* TOOLBAR */
-.toolbar{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap}
-.search-wrap{position:relative;flex:1;min-width:200px;max-width:340px}
-.search-input{width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:var(--mono);font-size:.78rem;padding:.6rem 1rem .6rem 2.25rem;border-radius:5px;outline:none;transition:border-color .2s}
-.search-input:focus{border-color:var(--accent)}
-.search-input::placeholder{color:var(--muted)}
-.search-icon{position:absolute;left:.75rem;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.8rem;pointer-events:none}
-.cat-filter{background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:var(--mono);font-size:.72rem;padding:.6rem 1rem;border-radius:5px;outline:none;cursor:pointer}
-.cat-filter option{background:var(--bg3)}
+.tbar{display:flex;align-items:center;gap:.85rem;margin-bottom:1.4rem;flex-wrap:wrap}
+.srch{position:relative;flex:1;min-width:200px;max-width:320px}
+.si-ico{position:absolute;left:.75rem;top:50%;transform:translateY(-50%);color:var(--mu);font-size:.75rem;pointer-events:none}
+.si-in{width:100%;background:var(--bg3);border:1px solid var(--bd);color:var(--tx);font-family:var(--mono);font-size:.75rem;padding:.58rem 1rem .58rem 2.2rem;border-radius:5px;outline:none;transition:border-color .2s}
+.si-in:focus{border-color:var(--ac)}
+.si-in::placeholder{color:var(--mu)}
+.csel{background:var(--bg3);border:1px solid var(--bd);color:var(--tx);font-family:var(--mono);font-size:.7rem;padding:.58rem .95rem;border-radius:5px;outline:none;cursor:pointer}
+.csel option{background:var(--bg3)}
 
 /* TABLE */
-.table-wrap{background:var(--bg3);border:1px solid var(--border);border-radius:8px;overflow:hidden}
-.table-header{display:grid;grid-template-columns:3fr 1.2fr 1fr .9fr 1fr;padding:.75rem 1.25rem;background:var(--bg4);border-bottom:1px solid var(--border);gap:1rem}
-.th{font-family:var(--mono);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.table-body{max-height:calc(100vh - 380px);overflow-y:auto}
-.table-row{display:grid;grid-template-columns:3fr 1.2fr 1fr .9fr 1fr;padding:1rem 1.25rem;border-bottom:1px solid var(--border2);gap:1rem;align-items:center;transition:background .15s}
-.table-row:last-child{border-bottom:none}
-.table-row:hover{background:rgba(255,255,255,.02)}
-.tr-title{font-size:.875rem;font-weight:500;color:var(--white);line-height:1.4;display:flex;align-items:flex-start;gap:.6rem}
-.feat-star{color:#f0c050;font-size:.7rem;flex-shrink:0;margin-top:.15rem}
-.cat-badge{font-family:var(--mono);font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;padding:.2rem .6rem;border-radius:3px;white-space:nowrap}
+.tw{background:var(--bg3);border:1px solid var(--bd);border-radius:7px;overflow:hidden}
+.th{display:grid;grid-template-columns:3fr 1.2fr 1fr .9fr 1fr;padding:.7rem 1.2rem;background:var(--bg4);border-bottom:1px solid var(--bd);gap:.85rem}
+.thc{font-family:var(--mono);font-size:.57rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
+.tbody{max-height:calc(100vh - 400px);overflow-y:auto}
+.tr{display:grid;grid-template-columns:3fr 1.2fr 1fr .9fr 1fr;padding:.9rem 1.2rem;border-bottom:1px solid var(--bd2);gap:.85rem;align-items:center;transition:background .14s}
+.tr:last-child{border-bottom:none}.tr:hover{background:rgba(255,255,255,.02)}
+.tr-t{font-size:.845rem;font-weight:500;color:var(--wh);line-height:1.4;display:flex;align-items:flex-start;gap:.55rem}
+.fstar{color:#e8c86e;font-size:.65rem;flex-shrink:0;margin-top:.15rem}
+.cb{font-family:var(--mono);font-size:.56rem;letter-spacing:.08em;text-transform:uppercase;padding:.18rem .55rem;border-radius:3px;white-space:nowrap}
 .cb-azure{color:#7eb8ff;background:rgba(126,184,255,.1)}
 .cb-m365{color:#f08080;background:rgba(240,128,128,.1)}
 .cb-security{color:#5cd49c;background:rgba(92,212,156,.1)}
 .cb-fortinet{color:#f0a060;background:rgba(240,160,96,.1)}
 .cb-cloud{color:#b88cf5;background:rgba(184,140,245,.1)}
-.tr-date{font-family:var(--mono);font-size:.68rem;color:var(--muted)}
-.status-badge{font-family:var(--mono);font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;padding:.2rem .65rem;border-radius:20px;cursor:pointer;transition:all .2s;border:none;display:inline-block}
-.sb-pub{background:rgba(63,186,124,.1);color:var(--success);border:1px solid rgba(63,186,124,.2)}.sb-pub:hover{background:rgba(63,186,124,.2)}
-.sb-dra{background:rgba(240,160,96,.1);color:var(--warn);border:1px solid rgba(240,160,96,.2)}.sb-dra:hover{background:rgba(240,160,96,.2)}
-.tr-actions{display:flex;gap:.5rem;justify-content:flex-end}
-.act-btn{background:transparent;border:1px solid var(--border);color:var(--muted);padding:.35rem .65rem;border-radius:4px;cursor:pointer;font-size:.75rem;transition:all .15s;font-family:var(--mono)}
-.act-btn:hover{border-color:var(--accent);color:var(--accent)}
-.act-btn.del:hover{border-color:var(--danger);color:var(--danger)}
-.empty-state{padding:3.5rem;text-align:center;color:var(--muted)}
-.empty-state p{font-family:var(--serif);font-style:italic;font-size:1.05rem;margin-top:.5rem}
-.loading-row{padding:2rem;text-align:center;font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.tr-d{font-family:var(--mono);font-size:.65rem;color:var(--mu)}
+.stbtn{font-family:var(--mono);font-size:.56rem;letter-spacing:.08em;text-transform:uppercase;padding:.18rem .6rem;border-radius:20px;cursor:pointer;transition:all .18s;border:none;display:inline-block}
+.stbtn.pub{background:rgba(61,184,122,.1);color:var(--grn);border:1px solid rgba(61,184,122,.2)}.stbtn.pub:hover:not(:disabled){background:rgba(61,184,122,.2)}
+.stbtn.dra{background:rgba(232,200,110,.1);color:var(--ac);border:1px solid rgba(232,200,110,.2)}.stbtn.dra:hover:not(:disabled){background:rgba(232,200,110,.2)}
+.stbtn:disabled{opacity:.35;cursor:default}
+.acts{display:flex;gap:.45rem;justify-content:flex-end}
+.ab{background:transparent;border:1px solid var(--bd);color:var(--mu);padding:.32rem .6rem;border-radius:4px;cursor:pointer;font-size:.72rem;transition:all .14s;font-family:var(--mono)}
+.ab:hover:not(:disabled){border-color:var(--ac);color:var(--ac)}.ab.del:hover:not(:disabled){border-color:var(--red);color:var(--red)}
+.ab:disabled{opacity:.3;cursor:default}
+.empty{padding:3rem;text-align:center;color:var(--mu);font-family:var(--disp);font-style:italic;font-size:1.05rem}
 
 /* MODAL */
-.modal-overlay{position:fixed;inset:0;z-index:200;background:rgba(4,6,12,.9);backdrop-filter:blur(10px);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:2rem 1.5rem}
-.modal-overlay.open{display:flex}
-.modal-box{background:var(--bg2);border:1px solid var(--border);border-radius:10px;width:100%;max-width:840px;overflow:hidden;position:relative;margin:auto}
-.modal-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
-.modal-head{padding:1.5rem 2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
-.modal-head h2{font-size:1rem;font-weight:600;color:var(--white)}
-.modal-close{background:rgba(255,255,255,.06);border:none;color:var(--muted);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:.85rem;transition:all .2s;display:flex;align-items:center;justify-content:center}
-.modal-close:hover{background:rgba(255,255,255,.12);color:var(--white)}
-.modal-body{padding:1.75rem 2rem}
-.modal-footer{padding:1.25rem 2rem;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:flex-end;gap:.75rem}
-
-/* FORM */
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
-.form-group{display:flex;flex-direction:column;gap:.5rem}
-.form-group.full{grid-column:1/-1}
-.form-label{font-family:var(--mono);font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.form-label .req{color:var(--danger)}
-.form-input,.form-select,.form-textarea{background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:var(--sans);font-size:.875rem;padding:.7rem .9rem;border-radius:5px;outline:none;transition:border-color .2s;width:100%}
-.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--accent);background:var(--bg4)}
-.form-input::placeholder,.form-textarea::placeholder{color:var(--muted)}
-.form-select{cursor:pointer}.form-select option{background:var(--bg3)}
-.form-textarea{resize:vertical;min-height:90px;line-height:1.6}
-.content-editor{min-height:240px;font-family:var(--mono);font-size:.78rem;line-height:1.8}
-.form-hint{font-size:.72rem;color:var(--muted);line-height:1.5}
-.toggle-row{display:flex;gap:1rem;flex-wrap:wrap}
-.toggle-wrap{display:flex;align-items:center;gap:.75rem;padding:.65rem .9rem;background:var(--bg3);border:1px solid var(--border);border-radius:5px;cursor:pointer;user-select:none;transition:border-color .2s}
-.toggle-wrap:hover{border-color:rgba(79,142,247,.3)}
-.toggle-wrap input{width:0;height:0;position:absolute;opacity:0}
-.toggle-slider{position:relative;width:36px;height:20px;background:rgba(255,255,255,.1);border-radius:10px;transition:background .2s;flex-shrink:0}
-.toggle-slider::after{content:'';position:absolute;width:14px;height:14px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform .2s}
-input:checked+.toggle-slider{background:var(--accent)}
-input:checked+.toggle-slider::after{transform:translateX(16px)}
-.toggle-label{font-size:.82rem;font-weight:500;color:var(--text)}
-.preview-box{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:1rem;margin-top:.4rem;font-size:.82rem;color:var(--muted);line-height:1.7;min-height:56px;max-height:120px;overflow-y:auto;font-family:var(--sans)}
+.mov{position:fixed;inset:0;z-index:200;background:rgba(8,10,18,.9);backdrop-filter:blur(10px);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;padding:1.75rem 1.5rem}
+.mov.open{display:flex}
+.mbox{background:var(--bg2);border:1px solid var(--bd);border-radius:9px;width:100%;max-width:860px;overflow:hidden;position:relative;margin:auto}
+.mbox::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--ac),var(--ac2))}
+.mhd{padding:1.4rem 1.85rem;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between}
+.mhd h2{font-size:.95rem;font-weight:600;color:var(--wh)}
+.mclose{background:rgba(255,255,255,.06);border:none;color:var(--mu);width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:.8rem;transition:all .18s;display:flex;align-items:center;justify-content:center}
+.mclose:hover{background:rgba(255,255,255,.12);color:var(--wh)}
+.mbody{padding:1.65rem 1.85rem}
+.mft{padding:1.1rem 1.85rem;border-top:1px solid var(--bd);display:flex;align-items:center;justify-content:flex-end;gap:.65rem}
+.fg{display:flex;flex-direction:column;gap:.45rem;margin-bottom:1.1rem}
+.fg.h{grid-column:1/-1}
+.fl-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}
+.fl{font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);margin-bottom:.4rem}
+.fl .req{color:var(--red)}
+.fi,.fsel,.fta{background:var(--bg3);border:1px solid var(--bd);color:var(--tx);font-family:var(--body);font-size:.84rem;padding:.65rem .85rem;border-radius:5px;outline:none;transition:border-color .2s;width:100%}
+.fi:focus,.fsel:focus,.fta:focus{border-color:var(--ac);background:var(--bg4)}
+.fi::placeholder,.fta::placeholder{color:var(--mu)}
+.fsel{cursor:pointer}.fsel option{background:var(--bg3)}
+.fta{resize:vertical;min-height:88px;line-height:1.65}
+.fta.code{min-height:220px;font-family:var(--mono);font-size:.76rem;line-height:1.82}
+.fhint{font-size:.7rem;color:var(--mu);line-height:1.5;margin-top:.25rem}
+.fhint code{font-family:var(--mono);background:var(--bg3);padding:.05rem .3rem;border-radius:2px;font-size:.68rem}
+.cc{font-family:var(--mono);font-size:.58rem;color:var(--mu);text-align:right;margin-top:.2rem}
+.cc.warn{color:var(--ac)}
+.toggle-row{display:flex;gap:.85rem;flex-wrap:wrap}
+.tog{display:flex;align-items:center;gap:.65rem;padding:.6rem .85rem;background:var(--bg3);border:1px solid var(--bd);border-radius:5px;cursor:pointer;user-select:none;transition:border-color .18s}
+.tog:hover{border-color:rgba(232,200,110,.3)}
+.tog input{width:0;height:0;position:absolute;opacity:0}
+.tslider{position:relative;width:34px;height:19px;background:rgba(255,255,255,.1);border-radius:10px;transition:background .2s;flex-shrink:0}
+.tslider::after{content:'';position:absolute;width:13px;height:13px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform .2s}
+input:checked+.tslider{background:var(--ac)}
+input:checked+.tslider::after{transform:translateX(15px)}
+.tog-lbl{font-size:.82rem;font-weight:500;color:var(--tx)}
+.tog.disabled{opacity:.4;cursor:default;pointer-events:none}
+.preview-b{background:var(--bg3);border:1px solid var(--bd);border-radius:5px;padding:.9rem 1rem;font-size:.8rem;color:var(--mu);line-height:1.7;min-height:52px;max-height:110px;overflow-y:auto;margin-top:.3rem}
+/* LOCKED FIELD */
+.locked-field{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.04);border-radius:5px;padding:.65rem .85rem;font-size:.8rem;color:var(--mu);display:flex;align-items:center;gap:.5rem}
+.locked-field .lock-ico{opacity:.4}
 
 /* CONFIRM */
-.confirm-box{background:var(--bg2);border:1px solid var(--border);border-radius:10px;max-width:400px;width:100%;overflow:hidden;position:relative;margin:auto}
-.confirm-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--danger)}
-.confirm-body{padding:2rem;text-align:center}
-.confirm-body h3{font-size:.95rem;font-weight:600;color:var(--white);margin-bottom:.6rem}
-.confirm-body p{font-size:.82rem;color:var(--muted);line-height:1.6}
-.confirm-footer{padding:1rem 2rem;display:flex;gap:.75rem;justify-content:center;border-top:1px solid var(--border)}
+.cbox{background:var(--bg2);border:1px solid var(--bd);border-radius:9px;max-width:400px;width:100%;overflow:hidden;position:relative;margin:auto}
+.cbox::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--red)}
+.cbody{padding:2rem;text-align:center}
+.cbody h3{font-size:.93rem;font-weight:600;color:var(--wh);margin-bottom:.55rem}
+.cbody p{font-size:.8rem;color:var(--mu);line-height:1.65}
+.cft{padding:.9rem 2rem;display:flex;gap:.65rem;justify-content:center;border-top:1px solid var(--bd)}
+
+/* ROLES LEGEND (admin only) */
+.roles-legend{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.75rem}
+.rl-card{background:var(--bg3);border:1px solid var(--bd);border-radius:7px;padding:1.2rem 1.4rem;position:relative;overflow:hidden}
+.rl-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--rlc,var(--ac))}
+.rl-name{font-size:.9rem;font-weight:600;color:var(--wh);margin-bottom:.85rem;display:flex;align-items:center;gap:.65rem}
+.rl-perms-list{display:flex;flex-direction:column;gap:.4rem}
+.rlp{font-family:var(--mono);font-size:.6rem;color:var(--mu);display:flex;align-items:center;gap:.45rem}
+.rlp .dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
 
 /* TOAST */
-.toast-stack{position:fixed;bottom:1.5rem;right:1.5rem;z-index:999;display:flex;flex-direction:column;gap:.5rem}
-.toast{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:.75rem 1.25rem;font-size:.82rem;display:flex;align-items:center;gap:.75rem;animation:tIn .3s ease;max-width:300px}
-.toast.success{border-left:3px solid var(--success)}
-.toast.error{border-left:3px solid var(--danger)}
-.toast.warn{border-left:3px solid var(--warn)}
-@keyframes tIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.tstack{position:fixed;bottom:1.5rem;right:1.5rem;z-index:999;display:flex;flex-direction:column;gap:.45rem}
+.tst{background:var(--bg3);border:1px solid var(--bd);border-radius:5px;padding:.7rem 1.2rem;font-size:.8rem;display:flex;align-items:center;gap:.7rem;animation:tIn .28s ease;max-width:290px}
+.tst.ok{border-left:3px solid var(--grn)}.tst.er{border-left:3px solid var(--red)}.tst.wa{border-left:3px solid var(--ac)}
+@keyframes tIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:translateX(0)}}
 @keyframes tOut{from{opacity:1}to{opacity:0}}
-
-/* CHAR COUNT */
-.char-count{font-family:var(--mono);font-size:.6rem;color:var(--muted);text-align:right;margin-top:.2rem}
-.char-count.warn{color:var(--warn)}
 </style>
 </head>
 <body>
 
-<aside class="sidebar">
+<!-- SIDEBAR -->
+<aside class="sb">
   <div class="sb-logo">
-    <a href="index.html"><em>F</em>abrizio</a>
-    <div class="sb-tag">Admin Panel</div>
+    <a class="sb-logo-text" href="index.html">F<b>.</b></a>
+    <div class="sb-logo-badge">Admin</div>
   </div>
-  <div class="sb-user">
-    <div class="sb-avatar" id="sb-avatar">?</div>
-    <div>
-      <div class="sb-user-name" id="sb-user-name">Caricamento...</div>
-      <div class="sb-user-role">● Admin</div>
+
+  <!-- ROLE CARD -->
+  <div class="role-card" id="role-card">
+    <div class="role-user">
+      <div class="r-av" id="r-av">?</div>
+      <div><div class="r-name" id="r-name">Caricamento...</div><div class="r-email" id="r-email"></div></div>
     </div>
+    <div id="r-badge-wrap"></div>
+    <div class="r-perms" id="r-perms"></div>
   </div>
+
   <nav class="sb-nav">
-    <div class="sb-section">Contenuti</div>
-    <button class="sb-link active" id="nav-articles" onclick="showArticles()"><span class="ico">📝</span>Articoli</button>
-    <button class="sb-link" id="nav-new" onclick="openNewModal()"><span class="ico">✏️</span>Nuovo Articolo</button>
-    <div class="sb-section" style="margin-top:1.25rem">Strumenti</div>
-    <button class="sb-link" onclick="exportData()"><span class="ico">📤</span>Esporta JSON</button>
-    <button class="sb-link" onclick="triggerImport()"><span class="ico">📥</span>Importa JSON</button>
-    <button class="sb-link danger" onclick="confirmReset()"><span class="ico">🔄</span>Reset default</button>
-    <input type="file" id="import-input" accept=".json" style="display:none" onchange="importData(event)"/>
+    <div class="sb-sec">Contenuti</div>
+    <button class="sl on" id="nav-list" onclick="showList()"><span class="ico">📝</span>Articoli</button>
+    <button class="sl" id="nav-new" onclick="openNew()"><span class="ico">✏️</span>Nuovo articolo</button>
+    <div class="sb-sec" style="margin-top:1.1rem">Strumenti</div>
+    <button class="sl" id="nav-sync" onclick="syncCloud()"><span class="ico">☁️</span>Salva su Azure</button>
+    <button class="sl" onclick="exportJ()"><span class="ico">📤</span>Esporta JSON</button>
+    <button class="sl" onclick="document.getElementById('fi').click()"><span class="ico">📥</span>Importa JSON</button>
+    <div class="sb-sec" style="margin-top:1.1rem">Admin only</div>
+    <button class="sl" id="nav-roles" onclick="showRoles()"><span class="ico">👥</span>Gestione ruoli</button>
+    <button class="sl danger" id="nav-reset" onclick="confReset()"><span class="ico">🔄</span>Reset default</button>
+    <input type="file" id="fi" accept=".json" style="display:none" onchange="importJ(event)"/>
   </nav>
-  <div class="sb-bottom">
-    <a href="index.html" target="_blank" class="sb-ext"><span>🌐</span>Vedi sito pubblico</a>
+  <div class="sb-bot">
+    <a href="index.html" target="_blank" class="sb-ext"><span>🌐</span>Vedi sito</a>
     <a href="/logout" class="sb-ext"><span>🚪</span>Logout</a>
   </div>
 </aside>
 
+<!-- MAIN -->
 <div class="main">
   <div class="topbar">
-    <div class="topbar-left">
-      <div class="topbar-title" id="topbar-title">Gestione Articoli</div>
-      <div class="topbar-sub" id="topbar-sub">Caricamento...</div>
-    </div>
-    <div class="topbar-actions">
-      <button class="btn btn-success" id="save-btn" onclick="syncToCloud()" disabled>☁ Salva su Azure</button>
-      <button class="btn btn-primary" onclick="openNewModal()">+ Nuovo Articolo</button>
+    <div class="tb-l"><div class="tb-t" id="tb-title">Gestione Articoli</div><div class="tb-s" id="tb-sub">Caricamento...</div></div>
+    <div class="tb-r">
+      <button class="btn b-grn" id="save-btn" onclick="syncCloud()" disabled>☁ Salva su Azure</button>
+      <button class="btn b-gold" id="new-btn" onclick="openNew()">+ Nuovo</button>
     </div>
   </div>
-
-  <div class="content" id="main-content">
-    <div style="padding:3rem;text-align:center;font-family:var(--mono);font-size:.75rem;color:var(--muted)">Caricamento articoli...</div>
+  <div class="cnt" id="cnt">
+    <div style="padding:3rem;text-align:center;font-family:var(--mono);font-size:.72rem;color:var(--mu)">Verifica accesso e caricamento dati...</div>
   </div>
 </div>
 
 <!-- EDIT MODAL -->
-<div class="modal-overlay" id="edit-modal">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h2 id="modal-mode-title">Nuovo Articolo</h2>
-      <button class="modal-close" onclick="closeEditModal()">✕</button>
-    </div>
-    <div class="modal-body">
-      <div class="form-grid">
-        <div class="form-group full">
-          <label class="form-label">Titolo <span class="req">*</span></label>
-          <input type="text" class="form-input" id="f-title" placeholder="Titolo dell'articolo..."/>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Categoria <span class="req">*</span></label>
-          <select class="form-select" id="f-category">
+<div class="mov" id="edit-modal">
+  <div class="mbox">
+    <div class="mhd"><h2 id="m-mode-t">Nuovo Articolo</h2><button class="mclose" onclick="closeEdit()">✕</button></div>
+    <div class="mbody">
+      <div class="fl-grid">
+        <div class="fg h" style="grid-column:1/-1"><div class="fl">Titolo <span class="req">*</span></div><input type="text" class="fi" id="f-t" placeholder="Titolo dell'articolo..."/></div>
+        <div class="fg"><div class="fl">Categoria <span class="req">*</span></div>
+          <select class="fsel" id="f-c">
             <option value="azure">☁️ Azure</option>
             <option value="m365">📧 Microsoft 365</option>
             <option value="security">🛡️ Security</option>
@@ -244,430 +270,452 @@ input:checked+.toggle-slider::after{transform:translateX(16px)}
             <option value="cloud">🌐 Multicloud</option>
           </select>
         </div>
-        <div class="form-group">
-          <label class="form-label">Data Pubblicazione <span class="req">*</span></label>
-          <input type="date" class="form-input" id="f-date"/>
+        <div class="fg"><div class="fl">Data <span class="req">*</span></div><input type="date" class="fi" id="f-d"/></div>
+        <div class="fg h" style="grid-column:1/-1">
+          <div class="fl">Estratto <span style="color:var(--mu)">(max 220 car.)</span></div>
+          <textarea class="fta" id="f-x" placeholder="Breve descrizione visibile nella card..." maxlength="220"></textarea>
+          <div class="cc" id="xcc">0 / 220</div>
+          <div class="preview-b" id="xprev">L'estratto apparirà qui...</div>
         </div>
-        <div class="form-group full">
-          <label class="form-label">Estratto <span style="color:var(--muted)">(anteprima nella card)</span></label>
-          <textarea class="form-textarea" id="f-excerpt" placeholder="Breve descrizione visibile nella card dell'articolo..." maxlength="220"></textarea>
-          <div class="char-count" id="excerpt-count">0 / 220</div>
-          <div class="preview-box" id="excerpt-preview">L'estratto apparirà qui...</div>
+        <div class="fg h" style="grid-column:1/-1">
+          <div class="fl">Contenuto completo <span style="color:var(--mu)">(HTML)</span></div>
+          <textarea class="fta code" id="f-cnt" placeholder="&lt;h3&gt;Titolo&lt;/h3&gt;\n&lt;p&gt;Testo...&lt;/p&gt;"></textarea>
+          <div class="fhint">Tag: <code>&lt;h3&gt;</code> titoli · <code>&lt;p&gt;</code> paragrafi · <code>&lt;code&gt;</code> inline · <code>&lt;pre&gt;&lt;code&gt;</code> blocchi</div>
         </div>
-        <div class="form-group full">
-          <label class="form-label">Contenuto completo <span style="color:var(--muted)">(HTML supportato)</span></label>
-          <textarea class="form-textarea content-editor" id="f-content" placeholder="Scrivi il contenuto. Usa HTML: &lt;h3&gt;Titolo&lt;/h3&gt; &lt;p&gt;Testo&lt;/p&gt; &lt;code&gt;codice&lt;/code&gt;..."></textarea>
-          <div class="form-hint">💡 Tag utili: <code>&lt;h3&gt;</code> titoli · <code>&lt;p&gt;</code> paragrafi · <code>&lt;code&gt;</code> codice inline · <code>&lt;pre&gt;&lt;code&gt;</code> blocchi di codice</div>
-        </div>
-        <div class="form-group full">
-          <div class="toggle-row">
-            <label class="toggle-wrap" id="toggle-pub">
-              <input type="checkbox" id="f-published" checked/>
-              <span class="toggle-slider"></span>
-              <span class="toggle-label">Pubblicato</span>
-            </label>
-            <label class="toggle-wrap" id="toggle-feat">
-              <input type="checkbox" id="f-featured"/>
-              <span class="toggle-slider"></span>
-              <span class="toggle-label">⭐ In evidenza (hero)</span>
-            </label>
+        <div class="fg h" style="grid-column:1/-1">
+          <div class="toggle-row" id="toggle-row">
+            <label class="tog" id="tog-pub"><input type="checkbox" id="f-pub" checked/><span class="tslider"></span><span class="tog-lbl">Pubblicato</span></label>
+            <label class="tog" id="tog-feat"><input type="checkbox" id="f-feat"/><span class="tslider"></span><span class="tog-lbl">⭐ In evidenza</span></label>
           </div>
+          <div class="fhint" id="pub-hint" style="margin-top:.65rem;display:none"></div>
         </div>
       </div>
     </div>
-    <div class="modal-footer">
-      <button class="btn btn-ghost" onclick="closeEditModal()">Annulla</button>
-      <button class="btn btn-primary" onclick="saveArticle()">💾 Salva Articolo</button>
+    <div class="mft">
+      <button class="btn b-ink" onclick="closeEdit()">Annulla</button>
+      <button class="btn b-gold" onclick="saveArt()">💾 Salva articolo</button>
     </div>
   </div>
 </div>
 
 <!-- CONFIRM DELETE -->
-<div class="modal-overlay" id="confirm-modal">
-  <div class="confirm-box">
-    <div class="confirm-body">
-      <div style="font-size:2.5rem;margin-bottom:.75rem">🗑️</div>
-      <h3>Eliminare l'articolo?</h3>
-      <p>Questa azione è irreversibile. L'articolo verrà rimosso definitivamente.</p>
-    </div>
-    <div class="confirm-footer">
-      <button class="btn btn-ghost" onclick="closeConfirm()">Annulla</button>
-      <button class="btn btn-danger" onclick="confirmDelete()">Elimina</button>
-    </div>
+<div class="mov" id="del-modal">
+  <div class="cbox">
+    <div class="cbody"><div style="font-size:2.2rem;margin-bottom:.75rem">🗑️</div><h3>Eliminare l'articolo?</h3><p>Azione irreversibile.</p></div>
+    <div class="cft"><button class="btn b-ink" onclick="closeDel()">Annulla</button><button class="btn b-red" onclick="doDel()">Elimina</button></div>
   </div>
 </div>
 
 <!-- CONFIRM RESET -->
-<div class="modal-overlay" id="reset-modal">
-  <div class="confirm-box">
-    <div class="confirm-body">
-      <div style="font-size:2.5rem;margin-bottom:.75rem">⚠️</div>
-      <h3>Reset agli articoli di default?</h3>
-      <p>Tutti gli articoli personalizzati verranno eliminati e verranno ripristinati quelli di esempio.</p>
-    </div>
-    <div class="confirm-footer">
-      <button class="btn btn-ghost" onclick="closeReset()">Annulla</button>
-      <button class="btn btn-danger" onclick="doReset()">Reset</button>
-    </div>
+<div class="mov" id="rst-modal">
+  <div class="cbox" style="--red:#e07840">
+    <div class="cbody"><div style="font-size:2.2rem;margin-bottom:.75rem">⚠️</div><h3>Reset agli articoli di default?</h3><p>Tutti gli articoli personalizzati saranno eliminati.</p></div>
+    <div class="cft"><button class="btn b-ink" onclick="closeRst()">Annulla</button><button class="btn b-red" onclick="doRst()">Reset</button></div>
   </div>
 </div>
 
-<div class="toast-stack" id="toasts"></div>
+<div class="tstack" id="tstack"></div>
 
 <script>
 // ══════════════════════════════════════════
-// CONFIG
+// ROLE SYSTEM
 // ══════════════════════════════════════════
-const CAT_LABELS={azure:'Azure',m365:'Microsoft 365',security:'Security',fortinet:'FortiNet',cloud:'Multicloud'};
-const CAT_CB={azure:'cb-azure',m365:'cb-m365',security:'cb-security',fortinet:'cb-fortinet',cloud:'cb-cloud'};
-const DEFAULT_ARTICLES=[
-  {id:'1',title:'FortiGate Active-Passive HA su Azure: architettura e failover',excerpt:'Una guida completa per deployare FortiGate in alta disponibilità su Azure con floating IP, Azure Load Balancer e comportamento in failover automatico.',content:'<h3>Introduzione</h3><p>Configurare una coppia FortiGate in Active-Passive su Azure richiede una comprensione approfondita sia delle funzionalità HA di FortiOS che delle limitazioni della rete Azure.</p><h3>Architettura</h3><p>Il modello prevede due VM FortiGate, un Azure Internal Load Balancer per il traffico nord-sud, e route tables aggiornate tramite API Azure durante il failover.</p><h3>Configurazione HA</h3><p>Su entrambi i FortiGate configurare: <code>config system ha</code> con <code>mode active-passive</code>.</p>',category:'azure',date:'2025-03-01',featured:true,published:true},
-  {id:'2',title:'Microsoft 365 Business Premium: guida ai pillar per le PMI',excerpt:'Entra ID P1, Intune, Defender for Business, Purview e AVD: tutto per portare una PMI al livello enterprise in sicurezza e produttività.',content:'<h3>I pillar di M365 Business Premium</h3><p>Microsoft 365 Business Premium include funzionalità che molte PMI non conoscono o non sfruttano appieno.</p><h3>Entra ID P1</h3><p>Conditional Access, MFA enforcement e Self-Service Password Reset.</p><h3>Intune</h3><p>MDM e MAM per gestire dispositivi aziendali e personali.</p>',category:'m365',date:'2025-02-15',featured:false,published:true},
-  {id:'3',title:'Sensitivity Labels con Purview in Exchange Online',excerpt:'Come progettare e distribuire le etichette di sensibilità in Exchange Online ibrido con auto-labeling e integrazione DLP.',content:'<h3>Architettura</h3><p>Le sensitivity labels permettono di classificare e proteggere contenuti in M365.</p>',category:'security',date:'2025-02-01',featured:false,published:true},
-  {id:'4',title:'FortiSASE LDAP Authentication: troubleshooting',excerpt:"Risoluzione dei problemi più comuni nell'autenticazione LDAP su FortiSASE.",content:'<h3>Il problema</h3><p>LDAP su FortiSASE è spesso fonte di problemi in ambienti con più domain controller.</p>',category:'fortinet',date:'2025-01-20',featured:false,published:true},
-  {id:'5',title:'Azure + OCI Interconnect: networking multicloud',excerpt:"Come configurare la connettività diretta tra Azure e OCI sfruttando l'interconnect dedicato.",content:'<h3>Azure-OCI Interconnect</h3><p>Connettività a bassa latenza senza passare per Internet pubblico.</p>',category:'cloud',date:'2024-12-10',featured:false,published:true},
-  {id:'6',title:'Entra Private Access: sizing dei connector',excerpt:'Come dimensionare correttamente i connector di Entra Private Access in base a utenti e sessioni concorrenti.',content:'<h3>Entra Private Access</h3><p>Soluzione ZTNA di Microsoft che sostituisce le VPN tradizionali.</p>',category:'azure',date:'2024-12-01',featured:false,published:true}
-];
+/*
+  admin  → tutto: CRUD articoli + publish + feature + delete + reset + role management
+  editor → CRUD articoli + publish/unpublish + feature + delete. NO reset, NO role management
+  author → crea articoli (solo draft), modifica articoli propri. NO publish, NO delete, NO feature
+*/
+const ROLE_DEFS={
+  admin:{
+    label:'Admin',color:'var(--ac)',badgeClass:'rb-admin',
+    canCreate:true,canEdit:true,canDelete:true,
+    canPublish:true,canFeature:true,
+    canReset:true,canRoles:true,
+    hint:'',
+    perms:['Crea articoli','Modifica tutti gli articoli','Elimina articoli','Pubblica / ritira','Metti in evidenza','Reset dati','Gestione ruoli']
+  },
+  editor:{
+    label:'Editor',color:'var(--blu)',badgeClass:'rb-editor',
+    canCreate:true,canEdit:true,canDelete:true,
+    canPublish:true,canFeature:true,
+    canReset:false,canRoles:false,
+    hint:'',
+    perms:['Crea articoli','Modifica tutti gli articoli','Elimina articoli','Pubblica / ritira','Metti in evidenza','— Reset dati (solo Admin)','— Gestione ruoli (solo Admin)']
+  },
+  author:{
+    label:'Author',color:'var(--grn)',badgeClass:'rb-author',
+    canCreate:true,canEdit:true,canDelete:false,
+    canPublish:false,canFeature:false,
+    canReset:false,canRoles:false,
+    hint:'Come Author puoi creare e modificare articoli. La pubblicazione e l\'eliminazione sono riservate a Editor e Admin.',
+    perms:['Crea articoli (bozze)','Modifica articoli','— Elimina (Editor+)','— Pubblica (Editor+)','— In evidenza (Editor+)','— Reset (Admin)','— Gestione ruoli (Admin)']
+  }
+};
+
+let ROLE='author'; // default conservativo, verrà rilevato da /.auth/me
+let USER={name:'Utente',email:'',initial:'U'};
+let arts=[],changed=false,syncSt='idle';
+let delTarget=null,editId=null,sq='',fc='all';
 
 // ══════════════════════════════════════════
-// STATE
+// AUTH DETECTION
 // ══════════════════════════════════════════
-let articles=[];
-let pendingChanges=false;
-let searchQ='',filterCat='all';
-let deleteTarget=null,editingId=null;
-let syncStatus='idle'; // idle | saving | saved | error
-
-// ══════════════════════════════════════════
-// AUTH
-// ══════════════════════════════════════════
-async function loadUserInfo(){
+async function detectAuth(){
   try{
     const r=await fetch('/.auth/me');
-    if(!r.ok)return;
-    const data=await r.json();
-    const user=data.clientPrincipal;
-    if(user){
-      const name=user.userDetails||user.userId||'Admin';
-      const short=name.split('@')[0];
-      document.getElementById('sb-user-name').textContent=short;
-      document.getElementById('sb-avatar').textContent=short[0].toUpperCase();
-    }
+    if(!r.ok)throw new Error('not auth');
+    const d=await r.json();
+    const u=d.clientPrincipal;
+    if(!u)throw new Error('no principal');
+    const roles=u.userRoles||[];
+    // Priorità: admin > editor > author
+    if(roles.includes('admin'))ROLE='admin';
+    else if(roles.includes('editor'))ROLE='editor';
+    else if(roles.includes('author'))ROLE='author';
+    else ROLE='author'; // fallback per authenticated
+    const nameRaw=u.userDetails||u.userId||'Utente';
+    USER.name=nameRaw.split('@')[0];
+    USER.email=nameRaw.includes('@')?nameRaw:'';
+    USER.initial=USER.name[0].toUpperCase();
   }catch(e){
-    document.getElementById('sb-user-name').textContent='Admin locale';
-    document.getElementById('sb-avatar').textContent='A';
+    // Modalità locale (no Azure SWA) — assume admin per sviluppo
+    ROLE='admin';USER.name='Admin locale';USER.initial='A';
   }
+  applyRoleUI();
+}
+
+function applyRoleUI(){
+  const rd=ROLE_DEFS[ROLE]||ROLE_DEFS.author;
+  // Sidebar role card
+  document.getElementById('r-av').textContent=USER.initial;
+  document.getElementById('r-av').style.background=rd.color;
+  document.getElementById('role-card').style.setProperty('--rc',rd.color);
+  document.getElementById('r-name').textContent=USER.name;
+  document.getElementById('r-email').textContent=USER.email;
+  document.getElementById('r-badge-wrap').innerHTML=`<span class="r-badge ${rd.badgeClass}">● ${rd.label}</span>`;
+  document.getElementById('r-perms').innerHTML=rd.perms.map((p,i)=>`<div class="r-perm"><span class="dot ${p.startsWith('—')?'dot-no':'dot-ok'}"></span>${p.replace('— ','')}</div>`).join('');
+  // Sidebar links locked
+  if(!rd.canReset)document.getElementById('nav-reset').classList.add('locked');
+  if(!rd.canRoles)document.getElementById('nav-roles').classList.add('locked');
+  // New button
+  if(!rd.canCreate)document.getElementById('new-btn').disabled=true;
 }
 
 // ══════════════════════════════════════════
-// DATA LAYER - Cloud + localStorage fallback
+// DATA
 // ══════════════════════════════════════════
-async function loadArticles(){
-  try{
-    const r=await fetch('/api/articles');
-    if(r.ok){
-      const data=await r.json();
-      if(Array.isArray(data)&&data.length>0){
-        articles=[...data];
-        localStorage.setItem('fab_articles_cache',JSON.stringify(articles));
-        setSyncStatus('saved','Sincronizzato con Azure');
-        return;
-      }
-    }
-  }catch(e){}
-  // Fallback: localStorage cache
-  try{
-    const cached=localStorage.getItem('fab_articles_cache');
-    if(cached){articles=JSON.parse(cached);setSyncStatus('idle','Dati locali (non sincronizzati)');return}
-  }catch(e){}
-  // Fallback: file statico
-  try{
-    const r=await fetch('/data/articles.json');
-    if(r.ok){articles=await r.json();setSyncStatus('idle','Dati di default caricati')}
-  }catch(e){articles=[...DEFAULT_ARTICLES];setSyncStatus('idle','Modalità offline')}
+const DEF=[
+  {id:'1',title:'FortiGate Active-Passive HA su Azure',excerpt:'Guida completa per deployare FortiGate in alta disponibilità su Azure con floating IP e Azure Load Balancer.',content:'<h3>Introduzione</h3><p>Configurare una coppia FortiGate in Active-Passive su Azure richiede comprensione delle funzionalità HA di FortiOS e delle limitazioni della rete Azure.</p><h3>Configurazione HA</h3><p>Configurare: <code>config system ha</code> con <code>mode active-passive</code>.</p>',category:'azure',date:'2025-03-01',featured:true,published:true,authorId:''},
+  {id:'2',title:'Microsoft 365 Business Premium: guida ai pillar',excerpt:'Entra ID P1, Intune, Defender for Business, Purview e AVD per le PMI.',content:'<h3>Pillar</h3><p>Microsoft 365 Business Premium include funzionalità enterprise per le PMI.</p>',category:'m365',date:'2025-02-15',featured:false,published:true,authorId:''},
+  {id:'3',title:'FortiSASE LDAP Authentication: troubleshooting',excerpt:"Risoluzione dei problemi nell'autenticazione LDAP su FortiSASE.",content:'<h3>Il problema</h3><p>LDAP su FortiSASE è spesso problematico in ambienti multi-DC.</p>',category:'fortinet',date:'2025-01-20',featured:false,published:true,authorId:''},
+  {id:'4',title:'Sensitivity Labels con Purview in Exchange Online',excerpt:'Come deployare le etichette di sensibilità con auto-labeling e DLP.',content:'<h3>Architettura</h3><p>Le sensitivity labels classificano e proteggono contenuti in M365.</p>',category:'security',date:'2025-02-01',featured:false,published:true,authorId:''},
+  {id:'5',title:'Azure + OCI Interconnect',excerpt:"Connettività diretta tra Azure e OCI sfruttando l'interconnect dedicato.",content:'<h3>Interconnect</h3><p>Connettività a bassa latenza senza Internet pubblico.</p>',category:'cloud',date:'2024-12-10',featured:false,published:true,authorId:''},
+  {id:'6',title:'Entra Private Access: sizing dei connector',excerpt:'Come dimensionare i connector di Entra Private Access per ambienti enterprise.',content:'<h3>Entra Private Access</h3><p>Soluzione ZTNA che sostituisce le VPN tradizionali.</p>',category:'azure',date:'2024-12-01',featured:false,published:true,authorId:''}
+];
+const CLBL={azure:'Azure',m365:'Microsoft 365',security:'Security',fortinet:'FortiNet',cloud:'Multicloud'};
+const CCB={azure:'cb-azure',m365:'cb-m365',security:'cb-security',fortinet:'cb-fortinet',cloud:'cb-cloud'};
+
+async function loadData(){
+  try{const r=await fetch('/api/articles');if(r.ok){const d=await r.json();if(Array.isArray(d)&&d.length){arts=[...d];setSS('ok','Dati caricati da Azure');return}}}catch(e){}
+  try{const c=localStorage.getItem('fab_arts');if(c){arts=JSON.parse(c);setSS('idle','Cache locale');return}}catch(e){}
+  try{const r=await fetch('/data/articles.json');if(r.ok){arts=await r.json();return}}catch(e){}
+  arts=[...DEF];
 }
 
-async function syncToCloud(){
-  setSyncStatus('saving','Salvataggio in corso...');
+async function syncCloud(){
+  if(!changed&&!document.getElementById('save-btn').dataset.force){toast('Nessuna modifica da salvare','wa');return}
+  setSS('saving','Salvataggio in corso...');
   document.getElementById('save-btn').disabled=true;
   try{
-    const r=await fetch('/api/articles',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(articles)
-    });
+    const r=await fetch('/api/articles',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(arts)});
     if(!r.ok)throw new Error('HTTP '+r.status);
-    const data=await r.json();
-    localStorage.setItem('fab_articles_cache',JSON.stringify(articles));
-    pendingChanges=false;
-    setSyncStatus('saved',`Salvato su Azure · ${data.count} articoli`);
-    toast(`${data.count} articoli salvati su Azure ✓`,'success');
+    const d=await r.json();
+    localStorage.setItem('fab_arts',JSON.stringify(arts));
+    changed=false;setSS('ok',`Salvato · ${d.count} articoli`);
+    toast(`${d.count} articoli salvati su Azure ✓`,'ok');
   }catch(e){
-    // Salva almeno in localStorage
-    localStorage.setItem('fab_articles_cache',JSON.stringify(articles));
-    setSyncStatus('error','Errore Azure — salvato in locale');
-    toast('Errore connessione Azure. Salvato in locale.','warn');
+    localStorage.setItem('fab_arts',JSON.stringify(arts));
+    setSS('err','Errore Azure — salvato locale');
+    toast('Errore Azure. Salvato in locale.','wa');
   }
-  document.getElementById('save-btn').disabled=!pendingChanges;
+  document.getElementById('save-btn').disabled=!changed;
 }
 
-function markChanged(){
-  pendingChanges=true;
-  document.getElementById('save-btn').disabled=false;
-  setSyncStatus('idle','Modifiche non salvate');
-}
-
-function setSyncStatus(status,text){
-  syncStatus=status;
-  const dot=document.querySelector('.sync-dot');
-  const txt=document.querySelector('.sync-text');
-  if(!dot||!txt)return;
-  dot.className='sync-dot';
-  if(status==='saving')dot.classList.add('saving');
-  else if(status==='error')dot.classList.add('error');
-  txt.textContent=text;
-}
+function markChg(){changed=true;document.getElementById('save-btn').disabled=false;setSS('idle','Modifiche non salvate')}
+function setSS(st,tx){syncSt=st;const dot=document.querySelector('.sdot'),stx=document.querySelector('.stx');if(!dot||!stx)return;dot.className='sdot'+(st==='saving'?' saving':st==='err'?' err':'');stx.textContent=tx}
 
 // ══════════════════════════════════════════
-// RENDER
+// VIEWS
 // ══════════════════════════════════════════
-function showArticles(){
-  document.querySelectorAll('.sb-link').forEach(l=>l.classList.remove('active'));
-  document.getElementById('nav-articles').classList.add('active');
-  renderView();
+function showList(){
+  setSideActive('nav-list');
+  document.getElementById('tb-title').textContent='Gestione Articoli';
+  renderList();
 }
 
-function renderView(){
-  const pub=articles.filter(a=>a.published).length;
-  const dra=articles.filter(a=>!a.published).length;
-  const feat=articles.filter(a=>a.featured).length;
+function showRoles(){
+  if(!ROLE_DEFS[ROLE].canRoles){toast('Accesso riservato ad Admin','er');return}
+  setSideActive('nav-roles');
+  document.getElementById('tb-title').textContent='Gestione Ruoli';
+  document.getElementById('tb-sub').textContent='Panoramica livelli di accesso';
+  renderRolesView();
+}
 
-  let filtered=articles;
-  if(searchQ)filtered=filtered.filter(a=>a.title.toLowerCase().includes(searchQ)||a.excerpt.toLowerCase().includes(searchQ));
-  if(filterCat!=='all')filtered=filtered.filter(a=>a.category===filterCat);
+function setSideActive(id){document.querySelectorAll('.sl').forEach(l=>l.classList.remove('on'));document.getElementById(id)?.classList.add('on')}
 
-  document.getElementById('topbar-title').textContent='Gestione Articoli';
-  document.getElementById('topbar-sub').textContent=`${articles.length} articoli totali · ${pub} pubblicati`;
-
-  document.getElementById('main-content').innerHTML=`
-    <div class="stats-row">
-      <div class="stat-card" style="--sc-color:#4f8ef7"><div class="sc-num">${articles.length}</div><div class="sc-label">Totale</div></div>
-      <div class="stat-card" style="--sc-color:#3fba7c"><div class="sc-num">${pub}</div><div class="sc-label">Pubblicati</div></div>
-      <div class="stat-card" style="--sc-color:#f0a060"><div class="sc-num">${dra}</div><div class="sc-label">Bozze</div></div>
-      <div class="stat-card" style="--sc-color:#f0c050"><div class="sc-num">${feat}</div><div class="sc-label">In evidenza</div></div>
-    </div>
-    <div class="sync-bar">
-      <div class="sync-info">
-        <div class="sync-dot"></div>
-        <div class="sync-text">Caricamento...</div>
+function renderRolesView(){
+  const rd=ROLE_DEFS;
+  document.getElementById('cnt').innerHTML=`
+    <div class="roles-legend">
+      <div class="rl-card" style="--rlc:var(--ac)">
+        <div class="rl-name"><span class="r-badge rb-admin">● Admin</span></div>
+        <div class="rl-perms-list">
+          ${rd.admin.perms.map(p=>`<div class="rlp"><span class="dot dot-ok"></span>${p}</div>`).join('')}
+        </div>
       </div>
-      <div style="font-family:var(--mono);font-size:.62rem;color:var(--muted)" id="sync-time"></div>
-    </div>
-    <div class="toolbar">
-      <div class="search-wrap">
-        <span class="search-icon">🔍</span>
-        <input type="text" class="search-input" placeholder="Cerca articoli..." value="${searchQ}" oninput="searchQ=this.value.toLowerCase();renderView()"/>
+      <div class="rl-card" style="--rlc:var(--blu)">
+        <div class="rl-name"><span class="r-badge rb-editor">● Editor</span></div>
+        <div class="rl-perms-list">
+          ${rd.editor.perms.map(p=>`<div class="rlp"><span class="dot ${p.startsWith('—')?'dot-no':'dot-ok'}"></span>${p.replace('— ','')}</div>`).join('')}
+        </div>
       </div>
-      <select class="cat-filter" onchange="filterCat=this.value;renderView()">
-        <option value="all" ${filterCat==='all'?'selected':''}>Tutte le categorie</option>
-        <option value="azure" ${filterCat==='azure'?'selected':''}>Azure</option>
-        <option value="m365" ${filterCat==='m365'?'selected':''}>Microsoft 365</option>
-        <option value="security" ${filterCat==='security'?'selected':''}>Security</option>
-        <option value="fortinet" ${filterCat==='fortinet'?'selected':''}>FortiNet</option>
-        <option value="cloud" ${filterCat==='cloud'?'selected':''}>Multicloud</option>
-      </select>
-    </div>
-    <div class="table-wrap">
-      <div class="table-header">
-        <div class="th">Titolo</div><div class="th">Categoria</div><div class="th">Data</div><div class="th">Stato</div><div class="th" style="text-align:right">Azioni</div>
+      <div class="rl-card" style="--rlc:var(--grn)">
+        <div class="rl-name"><span class="r-badge rb-author">● Author</span></div>
+        <div class="rl-perms-list">
+          ${rd.author.perms.map(p=>`<div class="rlp"><span class="dot ${p.startsWith('—')?'dot-no':'dot-ok'}"></span>${p.replace('— ','')}</div>`).join('')}
+        </div>
       </div>
-      <div class="table-body">
-        ${filtered.length===0
-          ?`<div class="empty-state"><div style="font-size:2rem">📭</div><p>Nessun articolo trovato</p></div>`
-          :filtered.map(a=>`
-            <div class="table-row">
-              <div class="tr-title">${a.featured?'<span class="feat-star">⭐</span>':''}<span>${a.title}</span></div>
-              <div><span class="cat-badge ${CAT_CB[a.category]||'cb-azure'}">${CAT_LABELS[a.category]||a.category}</span></div>
-              <div class="tr-date">${formatDate(a.date)}</div>
-              <div><button class="status-badge ${a.published?'sb-pub':'sb-dra'}" onclick="togglePublish('${a.id}')">${a.published?'● Pubblicato':'○ Bozza'}</button></div>
-              <div class="tr-actions">
-                <button class="act-btn" title="Modifica" onclick="openEditModal('${a.id}')">✏️</button>
-                <button class="act-btn del" title="Elimina" onclick="openDeleteConfirm('${a.id}')">🗑</button>
-              </div>
-            </div>`).join('')}
+    </div>
+    <div class="tw">
+      <div style="padding:1.5rem;border-bottom:1px solid var(--bd2)">
+        <div style="font-size:.875rem;font-weight:600;color:var(--wh);margin-bottom:.3rem">Come assegnare i ruoli</div>
+        <div style="font-family:var(--mono);font-size:.68rem;color:var(--mu);line-height:1.8">
+          Vai su <b>Azure Portal → Static Web App → Role Management → Invite</b><br>
+          Inserisci l'email dell'utente e assegna il ruolo: <code style="background:var(--bg4);padding:.1rem .3rem">admin</code>, <code style="background:var(--bg4);padding:.1rem .3rem">editor</code>, o <code style="background:var(--bg4);padding:.1rem .3rem">author</code><br>
+          L'utente riceverà un link di invito da accettare.
+        </div>
+      </div>
+      <div style="padding:1.5rem">
+        <div style="font-size:.875rem;font-weight:600;color:var(--wh);margin-bottom:.3rem">Il tuo ruolo attuale</div>
+        <div style="display:flex;align-items:center;gap:.75rem">
+          <span class="r-badge ${ROLE_DEFS[ROLE].badgeClass}">● ${ROLE_DEFS[ROLE].label}</span>
+          <span style="font-family:var(--mono);font-size:.68rem;color:var(--mu)">${USER.name}</span>
+        </div>
       </div>
     </div>`;
+}
 
-  // Update sync status display after render
-  setSyncStatus(syncStatus, document.querySelector('.sync-text')?.textContent||'');
-  document.getElementById('sync-time').textContent=`Aggiornato: ${new Date().toLocaleTimeString('it-IT')}`;
+function renderList(){
+  const rd=ROLE_DEFS[ROLE];
+  const pub=arts.filter(a=>a.published).length;
+  const dra=arts.filter(a=>!a.published).length;
+  const feat=arts.filter(a=>a.featured).length;
+  document.getElementById('tb-sub').textContent=`${arts.length} totali · ${pub} pubblicati`;
+
+  let fil=arts;
+  if(sq)fil=fil.filter(a=>a.title.toLowerCase().includes(sq)||a.excerpt.toLowerCase().includes(sq));
+  if(fc!=='all')fil=fil.filter(a=>a.category===fc);
+
+  document.getElementById('cnt').innerHTML=`
+    ${rd.hint?`<div class="role-info-bar ${ROLE}"><div class="rib-icon">ℹ️</div><div class="rib-text">${rd.hint}</div></div>`:''}
+    <div class="stats">
+      <div class="sc" style="--sc:var(--ac)"><div class="sc-n">${arts.length}</div><div class="sc-l">Totale</div></div>
+      <div class="sc" style="--sc:var(--grn)"><div class="sc-n">${pub}</div><div class="sc-l">Pubblicati</div></div>
+      <div class="sc" style="--sc:var(--ora)"><div class="sc-n">${dra}</div><div class="sc-l">Bozze</div></div>
+      <div class="sc" style="--sc:#f0c050"><div class="sc-n">${feat}</div><div class="sc-l">In evidenza</div></div>
+    </div>
+    <div class="sync">
+      <div class="sync-i"><div class="sdot"></div><div class="stx">Caricamento...</div></div>
+      <div style="font-family:var(--mono);font-size:.6rem;color:var(--mu)">${new Date().toLocaleTimeString('it-IT')}</div>
+    </div>
+    <div class="tbar">
+      <div class="srch"><span class="si-ico">🔍</span><input type="text" class="si-in" placeholder="Cerca..." value="${sq}" oninput="sq=this.value.toLowerCase();renderList()"/></div>
+      <select class="csel" onchange="fc=this.value;renderList()">
+        <option value="all" ${fc==='all'?'selected':''}>Tutte</option>
+        <option value="azure" ${fc==='azure'?'selected':''}>Azure</option>
+        <option value="m365" ${fc==='m365'?'selected':''}>M365</option>
+        <option value="security" ${fc==='security'?'selected':''}>Security</option>
+        <option value="fortinet" ${fc==='fortinet'?'selected':''}>FortiNet</option>
+        <option value="cloud" ${fc==='cloud'?'selected':''}>Cloud</option>
+      </select>
+    </div>
+    <div class="tw">
+      <div class="th"><div class="thc">Titolo</div><div class="thc">Categoria</div><div class="thc">Data</div><div class="thc">Stato</div><div class="thc" style="text-align:right">Azioni</div></div>
+      <div class="tbody">
+        ${fil.length===0?`<div class="empty">📭 Nessun articolo trovato</div>`:fil.map(a=>{
+          const canEditThis=rd.canEdit;
+          const canDelThis=rd.canDelete;
+          const canPubThis=rd.canPublish;
+          return`<div class="tr">
+            <div class="tr-t">${a.featured?'<span class="fstar">⭐</span>':''}<span>${a.title}</span></div>
+            <div><span class="cb ${CCB[a.category]||'cb-azure'}">${CLBL[a.category]||a.category}</span></div>
+            <div class="tr-d">${fd(a.date)}</div>
+            <div><button class="stbtn ${a.published?'pub':'dra'}" onclick="togPub('${a.id}')" ${canPubThis?'':'disabled'} title="${canPubThis?'':'Richiede ruolo Editor+'}">
+              ${a.published?'● Pub':'○ Bozza'}</button></div>
+            <div class="acts">
+              <button class="ab" onclick="openEdit('${a.id}')" ${canEditThis?'':'disabled'} title="${canEditThis?'Modifica':'Accesso negato'}">✏️</button>
+              <button class="ab del" onclick="openDel('${a.id}')" ${canDelThis?'':'disabled'} title="${canDelThis?'Elimina':'Richiede Editor+'}">🗑</button>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  setSS(syncSt, document.querySelector('.stx')?.textContent||'');
 }
 
 // ══════════════════════════════════════════
 // EDIT MODAL
 // ══════════════════════════════════════════
-function openNewModal(){
-  editingId=null;
-  document.getElementById('modal-mode-title').textContent='✏️ Nuovo Articolo';
-  document.getElementById('f-title').value='';
-  document.getElementById('f-category').value='azure';
-  document.getElementById('f-date').value=new Date().toISOString().slice(0,10);
-  document.getElementById('f-excerpt').value='';
-  document.getElementById('f-content').value='';
-  document.getElementById('f-published').checked=true;
-  document.getElementById('f-featured').checked=false;
-  document.getElementById('excerpt-preview').textContent="L'estratto apparirà qui...";
-  document.getElementById('excerpt-count').textContent='0 / 220';
+function openNew(){
+  if(!ROLE_DEFS[ROLE].canCreate){toast('Non hai il permesso di creare articoli','er');return}
+  editId=null;
+  document.getElementById('m-mode-t').textContent='✏️ Nuovo Articolo';
+  document.getElementById('f-t').value='';
+  document.getElementById('f-c').value='azure';
+  document.getElementById('f-d').value=new Date().toISOString().slice(0,10);
+  document.getElementById('f-x').value='';
+  document.getElementById('f-cnt').value='';
+  document.getElementById('f-pub').checked=false; // author sempre bozza
+  document.getElementById('f-feat').checked=false;
+  document.getElementById('xprev').textContent="L'estratto apparirà qui...";
+  document.getElementById('xcc').textContent='0 / 220';
+  applyModalRole();
   document.getElementById('edit-modal').classList.add('open');
 }
 
-function openEditModal(id){
-  const art=articles.find(a=>a.id===id);if(!art)return;
-  editingId=id;
-  document.getElementById('modal-mode-title').textContent='✏️ Modifica Articolo';
-  document.getElementById('f-title').value=art.title;
-  document.getElementById('f-category').value=art.category;
-  document.getElementById('f-date').value=art.date;
-  document.getElementById('f-excerpt').value=art.excerpt;
-  document.getElementById('f-content').value=art.content||'';
-  document.getElementById('f-published').checked=!!art.published;
-  document.getElementById('f-featured').checked=!!art.featured;
-  document.getElementById('excerpt-preview').textContent=art.excerpt||"L'estratto apparirà qui...";
-  const l=art.excerpt?.length||0;
-  document.getElementById('excerpt-count').textContent=`${l} / 220`;
+function openEdit(id){
+  if(!ROLE_DEFS[ROLE].canEdit){toast('Non hai il permesso di modificare','er');return}
+  const a=arts.find(x=>x.id===id);if(!a)return;
+  editId=id;
+  document.getElementById('m-mode-t').textContent='✏️ Modifica Articolo';
+  document.getElementById('f-t').value=a.title;
+  document.getElementById('f-c').value=a.category;
+  document.getElementById('f-d').value=a.date;
+  document.getElementById('f-x').value=a.excerpt;
+  document.getElementById('f-cnt').value=a.content||'';
+  document.getElementById('f-pub').checked=!!a.published;
+  document.getElementById('f-feat').checked=!!a.featured;
+  document.getElementById('xprev').textContent=a.excerpt||"L'estratto apparirà qui...";
+  const l=a.excerpt?.length||0;
+  document.getElementById('xcc').textContent=`${l} / 220`;
+  applyModalRole();
   document.getElementById('edit-modal').classList.add('open');
 }
 
-function closeEditModal(){document.getElementById('edit-modal').classList.remove('open')}
-
-document.getElementById('f-excerpt').addEventListener('input',function(){
-  document.getElementById('excerpt-preview').textContent=this.value||"L'estratto apparirà qui...";
-  const l=this.value.length;
-  const el=document.getElementById('excerpt-count');
-  el.textContent=`${l} / 220`;
-  el.className='char-count'+(l>200?' warn':'');
-});
-
-document.getElementById('toggle-pub').addEventListener('click',()=>{
-  const el=document.getElementById('f-published');el.checked=!el.checked
-});
-document.getElementById('toggle-feat').addEventListener('click',()=>{
-  const el=document.getElementById('f-featured');el.checked=!el.checked
-});
-
-function saveArticle(){
-  const title=document.getElementById('f-title').value.trim();
-  if(!title){toast('Il titolo è obbligatorio','error');return}
-  const newArt={
-    id:editingId||uid(),title,
-    category:document.getElementById('f-category').value,
-    date:document.getElementById('f-date').value,
-    excerpt:document.getElementById('f-excerpt').value.trim(),
-    content:document.getElementById('f-content').value.trim(),
-    published:document.getElementById('f-published').checked,
-    featured:document.getElementById('f-featured').checked
-  };
-  if(newArt.featured)articles.forEach(a=>{if(a.id!==newArt.id)a.featured=false});
-  if(editingId){
-    const idx=articles.findIndex(a=>a.id===editingId);
-    if(idx>=0)articles[idx]=newArt;
+function applyModalRole(){
+  const rd=ROLE_DEFS[ROLE];
+  const tPub=document.getElementById('tog-pub');
+  const tFeat=document.getElementById('tog-feat');
+  const hint=document.getElementById('pub-hint');
+  if(!rd.canPublish){
+    tPub.classList.add('disabled');tFeat.classList.add('disabled');
+    document.getElementById('f-pub').checked=false;
+    document.getElementById('f-feat').checked=false;
+    hint.textContent='Come Author, gli articoli vengono salvati come bozze. La pubblicazione richiede un Editor o Admin.';
+    hint.style.display='block';
   }else{
-    articles.unshift(newArt);
+    tPub.classList.remove('disabled');tFeat.classList.remove('disabled');
+    hint.style.display='none';
   }
-  closeEditModal();
-  markChanged();
-  renderView();
-  toast(editingId?'Articolo aggiornato ✓':'Articolo creato ✓','success');
+}
+
+function closeEdit(){document.getElementById('edit-modal').classList.remove('open')}
+
+document.getElementById('f-x').addEventListener('input',function(){
+  document.getElementById('xprev').textContent=this.value||"L'estratto apparirà qui...";
+  const l=this.value.length;const el=document.getElementById('xcc');
+  el.textContent=`${l} / 220`;el.className='cc'+(l>190?' warn':'');
+});
+
+// Toggle clicks
+document.getElementById('tog-pub').addEventListener('click',()=>{if(!ROLE_DEFS[ROLE].canPublish)return;const el=document.getElementById('f-pub');el.checked=!el.checked});
+document.getElementById('tog-feat').addEventListener('click',()=>{if(!ROLE_DEFS[ROLE].canFeature)return;const el=document.getElementById('f-feat');el.checked=!el.checked});
+
+function saveArt(){
+  const t=document.getElementById('f-t').value.trim();
+  if(!t){toast('Il titolo è obbligatorio','er');return}
+  const rd=ROLE_DEFS[ROLE];
+  const na={
+    id:editId||uid(),title:t,
+    category:document.getElementById('f-c').value,
+    date:document.getElementById('f-d').value,
+    excerpt:document.getElementById('f-x').value.trim(),
+    content:document.getElementById('f-cnt').value.trim(),
+    published:rd.canPublish?document.getElementById('f-pub').checked:false,
+    featured:rd.canFeature?document.getElementById('f-feat').checked:false,
+    authorId:USER.name
+  };
+  if(na.featured)arts.forEach(a=>{if(a.id!==na.id)a.featured=false});
+  if(editId){const i=arts.findIndex(a=>a.id===editId);if(i>=0)arts[i]=na;}
+  else arts.unshift(na);
+  closeEdit();markChg();renderList();
+  toast(editId?'Articolo aggiornato ✓':(rd.canPublish?'Articolo creato ✓':'Articolo salvato come bozza ✓'),'ok');
 }
 
 // ══════════════════════════════════════════
 // DELETE
 // ══════════════════════════════════════════
-function openDeleteConfirm(id){deleteTarget=id;document.getElementById('confirm-modal').classList.add('open')}
-function closeConfirm(){deleteTarget=null;document.getElementById('confirm-modal').classList.remove('open')}
-function confirmDelete(){
-  if(!deleteTarget)return;
-  articles=articles.filter(a=>a.id!==deleteTarget);
-  closeConfirm();markChanged();renderView();
-  toast('Articolo eliminato','success');
-}
+function openDel(id){if(!ROLE_DEFS[ROLE].canDelete){toast('Elimina richiede ruolo Editor+','er');return}delTarget=id;document.getElementById('del-modal').classList.add('open')}
+function closeDel(){delTarget=null;document.getElementById('del-modal').classList.remove('open')}
+function doDel(){if(!delTarget)return;arts=arts.filter(a=>a.id!==delTarget);closeDel();markChg();renderList();toast('Eliminato','ok')}
 
 // ══════════════════════════════════════════
 // TOGGLE PUBLISH
 // ══════════════════════════════════════════
-function togglePublish(id){
-  const art=articles.find(a=>a.id===id);
-  if(art){art.published=!art.published;markChanged();renderView();toast(art.published?'Articolo pubblicato':'Spostato in bozza','success')}
+function togPub(id){
+  if(!ROLE_DEFS[ROLE].canPublish){toast('Pubblica richiede ruolo Editor+','er');return}
+  const a=arts.find(x=>x.id===id);
+  if(a){a.published=!a.published;markChg();renderList();toast(a.published?'Pubblicato ✓':'Rimesso in bozza','ok')}
 }
 
 // ══════════════════════════════════════════
 // EXPORT / IMPORT / RESET
 // ══════════════════════════════════════════
-function exportData(){
-  const blob=new Blob([JSON.stringify(articles,null,2)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='articles.json';a.click();
-  toast('JSON esportato ✓','success');
+function exportJ(){
+  const b=new Blob([JSON.stringify(arts,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='articles.json';a.click();
+  toast('Esportato ✓','ok');
 }
-
-function triggerImport(){document.getElementById('import-input').click()}
-function importData(e){
-  const file=e.target.files[0];if(!file)return;
-  const reader=new FileReader();
-  reader.onload=ev=>{
-    try{
-      const arr=JSON.parse(ev.target.result);
-      if(!Array.isArray(arr))throw new Error();
-      articles=arr;markChanged();renderView();
-      toast(`${arr.length} articoli importati ✓`,'success');
-    }catch{toast('File JSON non valido','error')}
-  };
-  reader.readAsText(file);e.target.value='';
+function importJ(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(!Array.isArray(d))throw 0;arts=d;markChg();renderList();toast(`${d.length} articoli importati ✓`,'ok')}catch{toast('File non valido','er')}};
+  r.readAsText(f);e.target.value='';
 }
-
-function confirmReset(){document.getElementById('reset-modal').classList.add('open')}
-function closeReset(){document.getElementById('reset-modal').classList.remove('open')}
-function doReset(){
-  articles=[...DEFAULT_ARTICLES];closeReset();markChanged();renderView();
-  toast('Articoli di default ripristinati','success');
-}
+function confReset(){if(!ROLE_DEFS[ROLE].canReset){toast('Reset riservato ad Admin','er');return}document.getElementById('rst-modal').classList.add('open')}
+function closeRst(){document.getElementById('rst-modal').classList.remove('open')}
+function doRst(){arts=[...DEF];closeRst();markChg();renderList();toast('Reset completato','ok')}
 
 // ══════════════════════════════════════════
 // TOAST
 // ══════════════════════════════════════════
-function toast(msg,type='success'){
-  const el=document.createElement('div');el.className=`toast ${type}`;
-  const icon={success:'✓',error:'✕',warn:'⚠'}[type]||'·';
-  el.innerHTML=`<span>${icon}</span>${msg}`;
-  document.getElementById('toasts').appendChild(el);
-  setTimeout(()=>{el.style.animation='tOut .3s ease forwards';setTimeout(()=>el.remove(),300)},3000);
+function toast(msg,t='ok'){
+  const el=document.createElement('div');el.className=`tst ${t}`;
+  el.innerHTML=`<span>${t==='ok'?'✓':t==='er'?'✕':'⚠'}</span>${msg}`;
+  document.getElementById('tstack').appendChild(el);
+  setTimeout(()=>{el.style.animation='tOut .28s ease forwards';setTimeout(()=>el.remove(),280)},3000);
 }
 
-// ══════════════════════════════════════════
 // UTILS
-// ══════════════════════════════════════════
-function formatDate(d){
-  if(!d)return'—';const[y,m,day]=d.split('-');
-  const months=['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];
-  return`${parseInt(day)} ${months[parseInt(m)-1]} ${y}`;
-}
+function fd(d){if(!d)return'—';const[y,m,day]=d.split('-');const mo=['Gen','Feb','Mar','Apr','Mag','Giu','Lug','Ago','Set','Ott','Nov','Dic'];return`${parseInt(day)} ${mo[parseInt(m)-1]} ${y}`}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 
-// Modal close on overlay
-document.getElementById('edit-modal').addEventListener('click',function(e){if(e.target===this)closeEditModal()});
-document.getElementById('confirm-modal').addEventListener('click',function(e){if(e.target===this)closeConfirm()});
-document.getElementById('reset-modal').addEventListener('click',function(e){if(e.target===this)closeReset()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeEditModal();closeConfirm();closeReset()}});
-
-// Warn before leaving with unsaved changes
-window.addEventListener('beforeunload',e=>{
-  if(pendingChanges){e.preventDefault();e.returnValue=''}
+// Modal overlay closes
+['edit-modal','del-modal','rst-modal'].forEach(id=>{
+  document.getElementById(id).addEventListener('click',function(e){if(e.target===this){this.classList.remove('open')}});
 });
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.mov.open').forEach(m=>m.classList.remove('open'))});
+
+window.addEventListener('beforeunload',e=>{if(changed){e.preventDefault();e.returnValue=''}});
 
 // ══════════════════════════════════════════
 // INIT
 // ══════════════════════════════════════════
-loadUserInfo();
-loadArticles().then(()=>renderView());
+(async()=>{
+  await detectAuth();
+  await loadData();
+  showList();
+})();
 </script>
 </body>
 </html>

@@ -1,12 +1,12 @@
 {
   "routes": [
     {
-      "route": "/admin",
-      "allowedRoles": ["admin"]
+      "route": "/admin.html",
+      "allowedRoles": ["admin", "editor", "author"]
     },
     {
-      "route": "/admin.html",
-      "allowedRoles": ["admin"]
+      "route": "/admin",
+      "allowedRoles": ["admin", "editor", "author"]
     },
     {
       "route": "/login",
@@ -29,8 +29,7 @@
   "globalHeaders": {
     "X-Frame-Options": "SAMEORIGIN",
     "X-Content-Type-Options": "nosniff",
-    "Referrer-Policy": "strict-origin-when-cross-origin",
-    "Permissions-Policy": "camera=(), microphone=(), geolocation=()"
+    "Referrer-Policy": "strict-origin-when-cross-origin"
   },
   "mimeTypes": {
     ".json": "application/json"
